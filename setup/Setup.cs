@@ -8,8 +8,8 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle("Speck Setup")]
 [assembly: AssemblyProduct("Speck")]
 [assembly: AssemblyDescription("Install or remove Speck for the current Windows user")]
-[assembly: AssemblyVersion("1.3.0.0")]
-[assembly: AssemblyFileVersion("1.3.0.0")]
+[assembly: AssemblyVersion("1.3.1.0")]
+[assembly: AssemblyFileVersion("1.3.1.0")]
 
 namespace Speck
 {
@@ -19,7 +19,7 @@ namespace Speck
         readonly bool removing, update;
         int result = 2;
 
-        Setup(bool uninstall) : base(uninstall ? "Uninstall Speck" : "Speck Setup")
+        Setup(bool uninstall) : base(uninstall ? "Uninstall Speck" : "Speck Setup", compact: !uninstall)
         {
             removing = uninstall;
             update = installation.Installed;
@@ -33,8 +33,7 @@ namespace Speck
                 Page(update ? "Welcome back." : "Meet Speck.",
                     update ? "Refresh Speck and keep your shortcuts and settings." :
                              "Zoom your whole screen with a key and a scroll.",
-                    update ? "Update Speck" : "Install Speck",
-                    "Just for this Windows account. No admin access needed.", true);
+                    update ? "Update Speck" : "Install Speck", "", options: true);
             }
         }
 

@@ -8,8 +8,8 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle(Speck.ProductInfo.DisplayName)]
 [assembly: AssemblyProduct(Speck.ProductInfo.DisplayName)]
 [assembly: AssemblyDescription("Cursor-following desktop zoom for Windows")]
-[assembly: AssemblyVersion("1.3.0.0")]
-[assembly: AssemblyFileVersion("1.3.0.0")]
+[assembly: AssemblyVersion("1.3.1.0")]
+[assembly: AssemblyFileVersion("1.3.1.0")]
 
 namespace Speck
 {

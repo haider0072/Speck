@@ -12,7 +12,8 @@ namespace Speck
     // Shared by the installer and the in-app guide. The illustration never reads the screen.
     internal class WelcomeWindow : Form
     {
-        const int W = 576, H = 478;
+        const int W = 576;
+        readonly int layoutHeight;
         readonly Bitmap scene = Art("Scene"), trayScene = Art("TrayScene"), zip = Art("Zip"),
                         cheese = Art("Cheese"), mimo = Art("Mimo"), tray = Art("Tray");
         readonly Stopwatch clock = Stopwatch.StartNew();
@@ -43,8 +44,9 @@ namespace Speck
         int U(double n) { return (int)Math.Round(n * scale); }
         Rectangle Box(double x, double y, double w, double h) { return new Rectangle(U(x), U(y), U(w), U(h)); }
 
-        protected WelcomeWindow(string caption)
+        protected WelcomeWindow(string caption, bool compact = false)
         {
+            layoutHeight = compact ? 454 : 478;
             Text = AccessibleName = caption;
             Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
             AutoScaleMode = AutoScaleMode.None;
@@ -113,7 +115,7 @@ namespace Speck
             primary.AccessibleDescription = name + " " + description + (keys == null ? "" : " " + keys);
             Startup.Visible = Desktop.Visible = options;
             note.Text = footer;
-            note.Visible = dismiss == null;
+            note.Visible = dismiss == null && !String.IsNullOrEmpty(footer);
             skip.Text = dismiss ?? "";
             skip.Visible = dismiss != null;
             AccessibleDescription = primary.AccessibleDescription;
@@ -170,14 +172,14 @@ namespace Speck
         void Arrange(Point center, float dpi)
         {
             Rectangle area = Screen.FromPoint(center).WorkingArea;
-            scale = Math.Max(.5f, Math.Min(dpi, Math.Min((area.Width - 24 * dpi) / W, (area.Height - 58 * dpi) / H)));
+            scale = Math.Max(.5f, Math.Min(dpi, Math.Min((area.Width - 24 * dpi) / W, (area.Height - 58 * dpi) / layoutHeight)));
             SuspendLayout();
             var old = new[] { heading, body, strong, small };
             heading = new Font("Segoe UI Black", U(36), FontStyle.Regular, GraphicsUnit.Pixel);
             body = new Font("Segoe UI", U(16), GraphicsUnit.Pixel);
             small = new Font("Segoe UI", U(14), GraphicsUnit.Pixel);
             strong = new Font("Segoe UI", U(17), FontStyle.Bold, GraphicsUnit.Pixel);
-            ClientSize = new Size(U(W), U(H));
+            ClientSize = new Size(U(W), U(layoutHeight));
             title.Bounds = Box(6, 224, W-12, 55);
             title.Font = heading;
             hint.Bounds = Box(8, 280, W-16, 30);
