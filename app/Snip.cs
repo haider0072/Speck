@@ -146,7 +146,7 @@ namespace SmoothZoom
             {
                 view = viewport;
                 finished = callback;
-                Text = "SmoothZoom Snip";
+                Text = ProductInfo.DisplayName + " Snip";
                 AccessibleName = Tip;
                 AutoScaleMode = AutoScaleMode.None;
                 StartPosition = FormStartPosition.Manual;

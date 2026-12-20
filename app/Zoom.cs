@@ -81,7 +81,7 @@ namespace SmoothZoom
         internal FrameClock(IntPtr target)
         {
             hwnd = target;
-            thread = new Thread(Wait) { IsBackground = true, Name = "SmoothZoom frames" };
+            thread = new Thread(Wait) { IsBackground = true, Name = ProductInfo.DisplayName + " frames" };
             thread.Start();
         }
         internal void Next()
@@ -171,7 +171,7 @@ namespace SmoothZoom
             if (!active) {
                 if (delta < 0) return;
                 if (Owner() != Ownership.Ours) {
-                    Warn("Another magnifier is running. Close it to use SmoothZoom.");
+                    Warn("Another magnifier is running. Close it to use " + ProductInfo.DisplayName + ".");
                     return;
                 }
                 active = true;

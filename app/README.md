@@ -1,6 +1,8 @@
-# SmoothZoom desktop app
+# Speck desktop app
 
 [Setup, shortcuts and privacy](../README.md)
+
+Speck is the new name for SmoothZoom. The public download is `Speck.exe`. The build script and earlier installations keep the `SmoothZoom.exe` filename. The settings folder and shortcut paths stay the same.
 
 Run `.\build.ps1 -Test` in PowerShell from this directory. The build uses the .NET Framework x64 compiler included on the target Windows machine. The app is portable and the compiled icons are included.
 

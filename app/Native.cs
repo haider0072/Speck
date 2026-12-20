@@ -4,6 +4,12 @@ using System.Drawing;
 
 namespace SmoothZoom
 {
+    // The executable, shortcuts and preference paths retain their original names.
+    internal static class ProductInfo
+    {
+        internal const string DisplayName = "Speck";
+    }
+
     internal static class Native
     {
         [StructLayout(LayoutKind.Sequential)]

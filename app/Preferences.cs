@@ -74,7 +74,7 @@ namespace SmoothZoom
                     Set(link, "TargetPath", Application.ExecutablePath);
                     Set(link, "Arguments", "/background");
                     Set(link, "WorkingDirectory", Application.StartupPath);
-                    Set(link, "Description", "SmoothZoom");
+                    Set(link, "Description", ProductInfo.DisplayName);
                     link.GetType().InvokeMember("Save", BindingFlags.InvokeMethod, null, link, null);
                 } else {
                     string target = (string)link.GetType().InvokeMember("TargetPath", BindingFlags.GetProperty, null, link, null);

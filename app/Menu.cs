@@ -33,7 +33,7 @@ namespace SmoothZoom
         {
             zoomed=zoomed && !paused;
             held=held && zoomed;
-            Line(menu, "SmoothZoom\t" + (paused ? "Paused" : held ? "View held  " + percent : percent), 1, false, true);
+            Line(menu, ProductInfo.DisplayName + "\t" + (paused ? "Paused" : held ? "View held  " + percent : percent), 1, false, true);
             SetMenuDefaultItem(menu, 1, false);
             Line(menu, prefs.KeyName + " + Scroll", 2, false, false);
             Bar();
@@ -51,7 +51,7 @@ namespace SmoothZoom
             Line(menu, "Start with Windows", 6, starts, true);
             Bar();
             Line(menu, paused ? "Resume" : "Pause", 4, false, true);
-            Line(menu, "Exit SmoothZoom", 7, false, true);
+            Line(menu, "Exit " + ProductInfo.DisplayName, 7, false, true);
         }
         internal int Open(IntPtr owner, Preferences prefs, Input input, Zoom zoom, bool held=false)
         {

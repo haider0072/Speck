@@ -5,11 +5,11 @@ using System.Reflection;
 using System.Threading;
 using System.Windows.Forms;
 
-[assembly: AssemblyTitle("SmoothZoom")]
-[assembly: AssemblyProduct("SmoothZoom")]
+[assembly: AssemblyTitle(SmoothZoom.ProductInfo.DisplayName)]
+[assembly: AssemblyProduct(SmoothZoom.ProductInfo.DisplayName)]
 [assembly: AssemblyDescription("Cursor-following desktop zoom for Windows")]
-[assembly: AssemblyVersion("1.2.0.0")]
-[assembly: AssemblyFileVersion("1.2.0.0")]
+[assembly: AssemblyVersion("1.2.1.0")]
+[assembly: AssemblyFileVersion("1.2.1.0")]
 
 namespace SmoothZoom
 {
@@ -54,7 +54,7 @@ namespace SmoothZoom
                     return 0;
                 } catch (Exception ex) {
                     if (command != "/background")
-                        MessageBox.Show(ex.Message, "SmoothZoom", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        MessageBox.Show(ex.Message, ProductInfo.DisplayName, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return 1;
                 }
             }
@@ -97,9 +97,9 @@ namespace SmoothZoom
             if (!showingZoom) manualHold = false;
             watch.Enable(showingZoom && prefs.AutoHold && !input.Paused);
             tray.Icon = input.Paused ? sleeping : showingHold ? holding : showingZoom ? looking : icon;
-            tray.Text = input.Paused ? "SmoothZoom  |  Paused" :
+            tray.Text = input.Paused ? ProductInfo.DisplayName + "  |  Paused" :
                 showingHold ? "View held  |  Ctrl + Alt + H to release" :
-                "SmoothZoom  |  " + prefs.KeyName + " + scroll\nReset  Ctrl + Alt + 0";
+                ProductInfo.DisplayName + "  |  " + prefs.KeyName + " + scroll\nReset  Ctrl + Alt + 0";
         }
         void SetHeld(bool held, bool manual)
         {
@@ -152,7 +152,7 @@ namespace SmoothZoom
         {
             if (tray == null || (DateTime.UtcNow - lastWarning).TotalSeconds < 5) return;
             lastWarning = DateTime.UtcNow;
-            tray.ShowBalloonTip(4000, "SmoothZoom", text, ToolTipIcon.Info);
+            tray.ShowBalloonTip(4000, ProductInfo.DisplayName, text, ToolTipIcon.Info);
         }
         void Settings()
         {
@@ -194,7 +194,7 @@ namespace SmoothZoom
                         MessageBox.Show("Hold " + prefs.KeyName + " and scroll to zoom your desktop.\n\n" +
                             "Ctrl + Alt + H holds the view. Ctrl + Alt + S lets you drag to copy a selection.\n\n" +
                             "Press Ctrl + Alt + 0 to reset. Trackpad support is " + (input.UsesPad ? "on." : "off."),
-                            "SmoothZoom", MessageBoxButtons.OK, MessageBoxIcon.Information); return;
+                            ProductInfo.DisplayName, MessageBoxButtons.OK, MessageBoxIcon.Information); return;
                     case 3: ResetZoom(); return;
                     case 4: input.Pause(!input.Paused); UpdateTip(); return;
                     case 5: prefs.Reverse = !prefs.Reverse; break;

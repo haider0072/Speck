@@ -41,12 +41,13 @@ function reset(){x=.47;y=.53;set(1)}
 function smooth(t){t=clamp(t,0,1);return t*t*(3-2*t)}
 function paint(now){
   frame=0;
+  if (sheet.open) return;
   const dt=Math.min(64,now-time);time=now;
   const tick=(now-origin)%9000;
   if(playing){
     target=1+1.75*(smooth((tick-1250)/1200)-smooth((tick-6100)/1200));
-    x=.408+.389*(smooth((tick-3760)/910)-smooth((tick-6740)/1280));
-    y=.502-.043*(smooth((tick-3760)/910)-smooth((tick-6740)/1280));
+    x=.373+.423*(smooth((tick-3760)/910)-smooth((tick-6740)/1280));
+    y=.504-.023*(smooth((tick-3760)/910)-smooth((tick-6740)/1280));
   }
   let ease=reduced.matches&&!playing?1:1-Math.exp(-dt/87);
   zoom+=(target-zoom)*ease;px+=(x-px)*ease;py+=(y-py)*ease;
@@ -54,7 +55,11 @@ function paint(now){
   // Translate in the coordinate system of the 3× desktop artwork.
   scene.style.transform='translate('+100*px*(1-zoom)/3+'%,'+100*py*(1-zoom)/3+'%) scale('+zoom/3+')';
   mouse.classList.toggle('found',zoom>1.9 && px>.64 && px<.83 && py>.34 && py<.64);
-  arrow.style.left=(px+(playing && px<.62 ? .083*smooth((.62-px)/.2):0))*100+'%';arrow.style.top=py*100+'%';
+  // Point just beyond the lettering during the guided part of the demo.
+  const noteOffset = playing ? smooth((.62-px)/.24)*(.113+.258*smooth((zoom-1)/1.7)) : 0;
+  arrow.style.left=(px+noteOffset)*100+'%';
+  arrow.style.top=py*100+'%';
+  ctrl.classList.toggle('pressed',playing && Math.abs(zoom-target)>.012);
   let text=Math.round(100*zoom)+'%';
   if(text!==previous){$('percent').textContent=text;previous=text}
   if(!reduced.matches) {
@@ -93,4 +98,62 @@ $('auto').onclick=play;
 $('pin').onclick=pin;
 $('reset').onclick=reset;
 reduced.addEventListener('change',()=>{if(reduced.matches)reset()});
-label();request();
+
+// Keep the demo exactly where the visitor left it while the guide is open.
+const sheet=$('shortcuts'), trigger=$('show-keys'), ctrl=$('ctrl');
+let pausedAt=0, transition;
+function fold(opening){
+  if (reduced.matches || !sheet.animate) return null;
+  const origin=trigger.getBoundingClientRect();
+  const rect=sheet.getBoundingClientRect();
+  const dx=(origin.left+origin.width/2)-(rect.left+rect.width/2);
+  const dy=(origin.top+origin.height/2)-(rect.top+rect.height/2);
+  const folded={opacity:0,transform:'translate('+dx+'px,'+dy+'px) rotate(-7deg) scale(.12)'};
+  const flat={opacity:1,transform:'none'};
+  return opening
+    ? sheet.animate([folded,{opacity:1,transform:'rotate(1.2deg) scale(1.015)',offset:.78},flat],
+        {duration:370,easing:'cubic-bezier(.24,.78,.29,1)'})
+    : sheet.animate([flat,folded],{duration:190,easing:'cubic-bezier(.5,0,.88,.32)'});
+}
+function showKeys(){
+  if(sheet.open)return;
+  pausedAt=performance.now();
+  sheet.classList.remove('closing');
+  sheet.showModal();
+  sheet.scrollTop=0;
+  trigger.setAttribute('aria-expanded','true');
+  transition=fold(true);
+}
+function hideKeys(){
+  if(!sheet.open || sheet.classList.contains('closing'))return;
+  if(transition)transition.cancel();
+  sheet.classList.add('closing');
+  const finish=()=>{
+    sheet.close();
+    trigger.setAttribute('aria-expanded','false');
+    trigger.focus({preventScroll:true});
+    if(location.hash==='#shortcuts' && location.protocol!=='file:'){
+      history.replaceState(null,'',location.pathname+location.search);
+    }
+    time=performance.now();
+    origin+=time-pausedAt;
+    request();
+  };
+  transition=fold(false);
+  if(transition)transition.finished.then(finish,finish);
+  else finish();
+}
+trigger.onclick=showKeys;
+$('close-keys').onclick=hideKeys;
+sheet.addEventListener('cancel',e=>{e.preventDefault();hideKeys()});
+sheet.addEventListener('click',e=>{if(e.target===sheet)hideKeys()});
+document.addEventListener('keydown',e=>{
+  if(e.key==='?' && !e.metaKey && !e.ctrlKey && !e.altKey && !e.repeat){
+    e.preventDefault();
+    if(sheet.open)hideKeys();else showKeys();
+  }
+});
+// Bookmarks from the original two-section page still open the guide.
+function followHash(){if(location.hash==='#shortcuts')showKeys();else if(sheet.open)hideKeys()}
+window.addEventListener('hashchange',followHash);
+label();request();followHash();

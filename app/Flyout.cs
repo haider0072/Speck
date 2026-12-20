@@ -80,7 +80,7 @@ namespace SmoothZoom
             AutoScaleMode=AutoScaleMode.None; FormBorderStyle=FormBorderStyle.None;
             StartPosition=FormStartPosition.Manual; ShowInTaskbar=false; KeyPreview=true;
             MaximizeBox=MinimizeBox=false;
-            Text="SmoothZoom"; AccessibleName=Text;
+            Text=ProductInfo.DisplayName; AccessibleName=Text;
             DoubleBuffered=true;
             ink=Hex(dark?0xFFFBF2:0x252227);
             subtle=Hex(dark?0xCCC7CF:0x625D66);
@@ -266,7 +266,7 @@ namespace SmoothZoom
             Color headerInk=Hex(0x252227);
             using(var b=new SolidBrush(dark?Hex(0x302D32):tag)) g.FillRectangle(b,Box(0,0,PanelWidth,74));
             g.DrawImage(paused?asleep:holding?hold:percent>100?look:awake,Box(14,11,52,52));
-            TextLine(g,"SmoothZoom",title,ink,Box(76,12,158,29));
+            TextLine(g,ProductInfo.DisplayName,title,ink,Box(76,12,158,29));
             string shortcut=holding?"View held":prefs.KeyName+" + Scroll";
             TextLine(g,shortcut,small,dark?subtle:headerInk,Box(77,39,155,19));
             Pill(g,Box(239,23,70,28),U(14),paused?(dark?hover:Hex(0xFFF1BE)):holding?accent:dark?tag:headerInk);
