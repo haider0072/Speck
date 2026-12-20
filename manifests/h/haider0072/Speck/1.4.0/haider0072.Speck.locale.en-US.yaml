@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: haider0072.Speck
+PackageVersion: 1.4.0
+PackageLocale: en-US
+Publisher: haider0072
+PublisherUrl: https://github.com/haider0072
+PublisherSupportUrl: https://github.com/haider0072/Speck/issues
+PackageName: Speck
+PackageUrl: https://haider0072.github.io/Speck/
+License: Proprietary
+ShortDescription: Zoom the entire Windows desktop with a keyboard shortcut and a scroll.
+Description: |-
+  Speck is a full-screen magnifier for Windows 11. Hold Left Ctrl and scroll with a mouse
+  wheel or two fingers on a trackpad to zoom in on any part of the desktop.
+  Customize shortcuts and panning speed, pin the view, or copy a magnified selection.
+Moniker: speck
+Tags:
+- accessibility
+- desktop
+- magnifier
+- screenshot
+- trackpad
+- zoom
+ReleaseNotesUrl: https://github.com/haider0072/Speck/releases/tag/v1.4.0
+InstallationNotes: |-
+  Run speck from a new terminal. Right-click the yellow mouse in the system tray for settings.
+  Exit Speck before upgrading. Turn off Start with Windows before uninstalling this portable copy.
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

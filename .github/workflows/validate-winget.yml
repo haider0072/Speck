@@ -1,0 +1,34 @@
+name: Check Speck portable release with WinGet
+on:
+  push:
+    branches: [verify/winget-1.4.0]
+permissions:
+  contents: read
+jobs:
+  portable:
+    runs-on: windows-2025
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Validate release manifests
+        shell: pwsh
+        run: |
+          winget --version
+          winget validate --manifest manifests/h/haider0072/Speck/1.4.0 --disable-interactivity
+      - name: Install the published portable in a disposable VM and check its hash
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $manifests = "manifests/h/haider0072/Speck/1.4.0"
+          winget settings --enable LocalManifestFiles
+          if ($LASTEXITCODE -ne 0) { throw "Cannot use local manifests" }
+          winget install --manifest $manifests --scope user --dependency-source winget --disable-interactivity
+          if ($LASTEXITCODE -ne 0) { throw "Installation failed" }
+          $root = Join-Path $env:LOCALAPPDATA "Microsoft/WinGet/Packages"
+          $installed = @(Get-ChildItem -LiteralPath $root -Recurse -File -Filter 'speck.exe')
+          if ($installed.Count -ne 1) { throw "Expected exactly one portable executable" }
+          $actual = (Get-FileHash -LiteralPath $installed[0].FullName -Algorithm SHA256).Hash
+          if ($actual -ne "CF2957E832D480A9917C82F18080AA1E39849EA18D66F18C05CB9691E9D86AEF") { throw "Unexpected binary" }
+          Write-Output "WinGet installed the original Speck 1.4.0 executable"
