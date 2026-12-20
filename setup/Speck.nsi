@@ -7,11 +7,11 @@ Unicode true
   !define BIN "..\app\bin"
 !endif
 Name "Speck"
-OutFile "${BIN}/SpeckSetup.exe"
+OutFile "${BIN}\SpeckSetup.exe"
 RequestExecutionLevel user
 ManifestDPIAware true
-Icon "../app/Speck.ico"
-UninstallIcon "../app/Speck.ico"
+Icon "..\app\Speck.ico"
+UninstallIcon "..\app\Speck.ico"
 VIProductVersion "1.3.0.0"
 VIAddVersionKey "ProductName" "Speck"
 VIAddVersionKey "ProductVersion" "1.3.0"
@@ -31,7 +31,7 @@ AutoCloseWindow true
   ${EndUnless}
   InitPluginsDir
   SetOutPath "$PLUGINSDIR"
-  File "${BIN}/SetupUI.exe"
+  File "${BIN}\SetupUI.exe"
 !macroend
 
 !macro RunUI ARGUMENTS
@@ -49,7 +49,7 @@ done:
 
 Section
   !insertmacro Ready
-  File "${BIN}/Speck.exe"
+  File "${BIN}\Speck.exe"
   WriteUninstaller "$PLUGINSDIR\Uninstall.exe"
   !insertmacro RunUI ""
 SectionEnd
