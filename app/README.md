@@ -14,9 +14,17 @@ Run `.\build.ps1 -Test` in PowerShell from this directory. The build uses the .N
 - `Shortcuts.cs` validates key combinations. `ShortcutEditor.cs` records them only while a shortcut field is active.
 - `Preferences.cs`, `Menu.cs` and `Flyout.cs` manage settings and the UI.
 
+## Installer and tour
+
+Install NSIS 3 and run `.\build.ps1 -Setup -Test` to package `bin\SpeckSetup.exe`. The portable output `bin\Speck.exe` also works on its own. Setup extracts the files into a temporary directory, shows the native confirmation window, then installs for the current user in `%LOCALAPPDATA%\Programs\Speck`. It creates a Start menu shortcut and registers an uninstaller under HKCU. It never needs to start a service. Existing settings stay separate from program files.
+
+- `Welcome/WelcomeWindow.cs` draws the shared installer and guide. `Welcome/Guide.cs` uses current shortcuts while desktop input is suspended. Artwork is embedded from the checked-in PNGs. To refresh the art after editing the SVGs, run `node Welcome/render.cjs` with `@resvg/resvg-js` available.
+- `../setup/Speck.nsi` wraps the installer and uninstaller. `Setup.cs` handles confirmation and launch. `Installation.cs` manages files, shortcuts and registration.
+- The Windows setup workflow exercises the packaged UI and runs destructive lifecycle tests only on a disposable GitHub-hosted Windows runner. Local `-Test` runs the app checks and leaves installed copies alone.
+
 ## Command line
 
-Run the executable with `/menu` to open settings, `/reset` to clear the current view, or `/exit` to close it. The `/background` switch starts silently. The `/install` switch creates a Startup shortcut pointing at the current executable.
+Run the executable with `/guide` to replay the tour, `/menu` to open settings, `/reset` to clear the current view, or `/exit` to close it. The `/background` switch starts silently. On a fresh launch, the legacy `/install` switch only creates a Startup shortcut pointing at the current executable. Use `SpeckSetup.exe` for installation.
 
 ## Additional tools
 

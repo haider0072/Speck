@@ -36,7 +36,7 @@ namespace Speck
     // Open only on request. Button controls retain UI Automation, keyboard focus and access.
     internal sealed class Flyout : Form
     {
-        const int PanelWidth=328, PanelHeight=576;
+        const int PanelWidth=328, PanelHeight=610;
         internal const int MinimumAreaWidth=PanelWidth+8, MinimumAreaHeight=PanelHeight+8;
         [DllImport("dwmapi.dll")]
         static extern int DwmSetWindowAttribute(IntPtr hwnd, int key, ref int value, int size);
@@ -60,7 +60,7 @@ namespace Speck
         readonly Bitmap awake, asleep, look, hold;
         readonly Font title, normal, bold, small;
         readonly Color ink, subtle, hover, divider, accent, bg, tag;
-        readonly Row[] rows = new Row[14];
+        readonly Row[] rows = new Row[15];
         readonly Rectangle area;
         readonly Point anchor;
         bool paused, startup, holding;
@@ -218,10 +218,11 @@ namespace Speck
                 }
                 Set(used++,5,"Reverse scroll","",436,prefs.Reverse);
                 Set(used++,6,"Start with Windows","",470,startup);
-                Set(used++,4,paused?"Resume":"Pause","",520);
-                Set(used++,7,"Exit","",520);
-                rows[used-2].Bounds=Box(10,520,150,44);
-                rows[used-1].Bounds=Box(168,520,150,44);
+                Set(used++,62,"Quick tour…","",504);
+                Set(used++,4,paused?"Resume":"Pause","",554);
+                Set(used++,7,"Exit","",554);
+                rows[used-2].Bounds=Box(10,554,150,44);
+                rows[used-1].Bounds=Box(168,554,150,44);
             }else{
                 string[] values=Options(page);
                 int h=page==50?54:36;
@@ -277,8 +278,8 @@ namespace Speck
             using(var b=new SolidBrush(divider)){
                 if(page==0){
                     g.FillRectangle(b,U(20),U(225),U(288),1);
-                    g.FillRectangle(b,U(20),U(512),U(288),1);
-                    g.FillRectangle(b,U(164),U(530),1,U(24));
+                    g.FillRectangle(b,U(20),U(546),U(288),1);
+                    g.FillRectangle(b,U(164),U(564),1,U(24));
                 }else{
                     g.FillRectangle(b,U(20),U(121),U(288),1);
                 }
@@ -325,7 +326,7 @@ namespace Speck
                             } else TextLine(g,value,normal,row.Enabled?subtle:color,Box(182,0,100,34),true);
                         }
                     }
-                    if(id<0 || id==61){
+                    if(id<0 || id==61 || id==62){
                         pen.Color=subtle;
                         g.DrawLines(pen,new[]{new Point(U(294),U(13)),new Point(U(298),U(17)),new Point(U(294),U(21))});
                     }
