@@ -1,0 +1,10 @@
+bin/
+obj/
+.vs/
+*.exe
+*.log
+*.pdb
+*.user
+*.ini
+.env
+node_modules/
