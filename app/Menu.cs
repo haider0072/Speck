@@ -51,6 +51,7 @@ namespace Speck
             Line(menu, "Reverse scroll", 5, prefs.Reverse, true);
             Line(menu, "Start with Windows", 6, starts, true);
             Bar();
+            Line(menu, "Quick tour…", 62, false, true);
             Line(menu, paused ? "Resume" : "Pause", 4, false, true);
             Line(menu, "Exit " + ProductInfo.DisplayName, 7, false, true);
         }

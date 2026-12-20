@@ -8,15 +8,15 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle(Speck.ProductInfo.DisplayName)]
 [assembly: AssemblyProduct(Speck.ProductInfo.DisplayName)]
 [assembly: AssemblyDescription("Cursor-following desktop zoom for Windows")]
-[assembly: AssemblyVersion("1.2.2.0")]
-[assembly: AssemblyFileVersion("1.2.2.0")]
+[assembly: AssemblyVersion("1.3.0.0")]
+[assembly: AssemblyFileVersion("1.3.0.0")]
 
 namespace Speck
 {
     internal sealed class App : NativeWindow, IDisposable
     {
         const string WindowName = "Speck.{829C59C3-5F41-4FB0-BDB6-61493C489A5D}";
-        const int ShowMenuMessage = 0x8110, ResetMessage = 0x8111, ExitMessage = 0x8112;
+        const int ShowMenuMessage = 0x8110, ResetMessage = 0x8111, ExitMessage = 0x8112, GuideMessage = 0x8113;
         Preferences prefs;
         NotifyIcon tray;
         Icon icon, sleeping, looking, holding;
@@ -24,6 +24,7 @@ namespace Speck
         SnipWatch watch;
         Flyout panel;
         ShortcutEditor editor;
+        Guide guide;
         int Percent { get { return zoom.Active ? Math.Max(101,(int)Math.Round(zoom.Level*100)) : 100; } }
         Zoom zoom;
         Input input;
@@ -41,7 +42,7 @@ namespace Speck
                     IntPtr handle = Native.FindWindow(null, WindowName);
                     if (handle == IntPtr.Zero) return 2;
                     int action = command == "/reset" ? ResetMessage :
-                        command == "/exit" ? ExitMessage : ShowMenuMessage;
+                        command == "/exit" ? ExitMessage : command == "/guide" ? GuideMessage : ShowMenuMessage;
                     return Native.PostMessage(handle, action, IntPtr.Zero, IntPtr.Zero) ? 0 : 3;
                 }
                 if (command == "/reset" || command == "/exit") return 0;
@@ -89,6 +90,7 @@ namespace Speck
             UpdateTip();
             tray.Visible = true;
             ready = true;
+            if (command == "/guide") Native.PostMessage(Handle, GuideMessage, IntPtr.Zero, IntPtr.Zero);
             if (command == "/menu") Native.PostMessage(Handle, ShowMenuMessage, IntPtr.Zero, IntPtr.Zero);
         }
         void UpdateTip()
@@ -160,6 +162,7 @@ namespace Speck
         void Settings()
         {
             if (menuOpen || closing || Snip.Open) return;
+            if (guide!=null) { guide.Activate(); return; }
             if (editor!=null) { editor.Activate(); return; }
             if (panel != null && !panel.IsDisposed) { panel.Activate(); return; }
             if (!SystemInformation.HighContrast) {
@@ -181,6 +184,29 @@ namespace Speck
                 using (var menu = new Menu()) id = menu.Open(Handle, prefs, input, zoom,zoom.Held);
                 Command(id);
             } finally { menuOpen = false; }
+        }
+        void ShowGuide()
+        {
+            if (closing || Snip.Open || editor != null) return;
+            if (guide != null) { guide.Activate(); return; }
+            if (panel != null) panel.Close();
+            if (zoom.Active) ResetZoom();
+            if (zoom.Active) { Notify("Finish zooming out before opening the tour."); return; }
+            input.Block(true);
+            try {
+                guide = new Guide(prefs);
+                guide.FormClosed += delegate {
+                    guide = null;
+                    if (ready && !closing) input.Block(false);
+                };
+                guide.Show();
+                if (guide != null) { Native.SetForegroundWindow(guide.Handle); guide.Activate(); }
+            } catch {
+                if (guide != null) guide.Dispose();
+                guide = null;
+                input.Block(false);
+                Notify("Could not open the tour. Try again from the tray menu.");
+            }
         }
         void EditShortcuts()
         {
@@ -257,6 +283,7 @@ namespace Speck
                         break;
                     case 60: Capture(); return;
                     case 61: EditShortcuts(); return;
+                    case 62: ShowGuide(); return;
                     default: return;
                 }
                 input.Refresh();
@@ -284,7 +311,7 @@ namespace Speck
             if (!ready || closing) { base.WndProc(ref m); return; }
             switch (m.Msg) {
                 case Native.WM_APP_SCROLL:
-                    if (!input.Paused && editor==null && !Snip.Open && m.LParam.ToInt64() == input.Generation) {
+                    if (!input.Paused && editor==null && guide==null && !Snip.Open && m.LParam.ToInt64() == input.Generation) {
                         if(zoom.Held) { manualHold=false; watch.Manual(); }
                         zoom.Scroll((int)m.WParam * (prefs.Reverse ? -1 : 1),
                             Preferences.Ratios[prefs.Speed], Preferences.Maxima[prefs.Limit]);
@@ -295,6 +322,7 @@ namespace Speck
                     if (showingZoom != zoom.Active || showingHold!=zoom.Held) UpdateTip();
                     if(panel != null) panel.UpdateLevel(Percent,zoom.Held);
                     return;
+                case GuideMessage: ShowGuide(); return;
                 case ShowMenuMessage: Settings(); return;
                 case ResetMessage: ResetZoom(); return;
                 case ExitMessage: case 0x10: Exit(); return;
@@ -335,6 +363,7 @@ namespace Speck
             Snip.Cancel();
             if(watch!=null) watch.Dispose();
             if (panel != null) panel.Dispose();
+            if (guide != null) guide.Dispose();
             if (editor != null) editor.Dispose();
             if (input != null) input.Dispose();
             if (zoom != null) zoom.Dispose();
