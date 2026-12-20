@@ -158,6 +158,30 @@ function followHash(){if(location.hash==='#shortcuts')showKeys();else if(sheet.o
 window.addEventListener('hashchange',followHash);
 label();request();followHash();
 
+// Keep the link and image request out of the page until the scheduled launch.
+function scheduleHuntBadge(){
+  const badge=$('hunt-badge');
+  if(!badge)return;
+  const launch=Date.parse(badge.dataset.launch);
+  if(!Number.isFinite(launch))return;
+  let timer;
+  function check(){
+    clearTimeout(timer);
+    const remaining=launch-Date.now();
+    if(remaining>0){
+      timer=setTimeout(check,Math.min(remaining,2147483647));
+      return;
+    }
+    document.removeEventListener('visibilitychange',check);
+    window.removeEventListener('pageshow',check);
+    badge.replaceWith(badge.content);
+  }
+  document.addEventListener('visibilitychange',check);
+  window.addEventListener('pageshow',check);
+  check();
+}
+scheduleHuntBadge();
+
 // Keep the release and repository links usable if GitHub is unavailable.
 function githubCounts(){
   const repo='https://api.github.com/repos/haider0072/Speck';
