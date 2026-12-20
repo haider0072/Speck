@@ -13,7 +13,7 @@ function label(){
   $('pin').setAttribute('aria-pressed',String(held));
   $('minus').disabled=target<=1.001;
   $('plus').disabled=target>=3.999;
-  desk.style.cursor=target>1.05?'zoom-out':'zoom-in';
+  desk.style.cursor=!playing&&target>1.05?'zoom-out':'zoom-in';
 }
 function request(){if(!frame)frame=requestAnimationFrame(paint)}
 function point(e){
@@ -27,6 +27,7 @@ function set(level){
   label();request();
 }
 function pin(){
+  if(!held && zoom<1.005)return;
   if(held){held=false}
   else {playing=false; held=true; target=zoom; x=px; y=py}
   label();request();
@@ -43,15 +44,17 @@ function paint(now){
   const dt=Math.min(64,now-time);time=now;
   const tick=(now-origin)%9000;
   if(playing){
-    target=1+1.42*(smooth((tick-900)/1400)-smooth((tick-6250)/1350));
-    x=.454+.225*(smooth((tick-3140)/1310)-smooth((tick-5900)/1490));
-    y=.54-.142*(smooth((tick-3020)/1320)-smooth((tick-5910)/1530));
+    target=1+1.75*(smooth((tick-1250)/1200)-smooth((tick-6100)/1200));
+    x=.408+.389*(smooth((tick-3760)/910)-smooth((tick-6740)/1280));
+    y=.502-.043*(smooth((tick-3760)/910)-smooth((tick-6740)/1280));
   }
   let ease=reduced.matches&&!playing?1:1-Math.exp(-dt/87);
   zoom+=(target-zoom)*ease;px+=(x-px)*ease;py+=(y-py)*ease;
   if(Math.abs(zoom-target)<.0006) zoom=target;
-  scene.style.transform='translate('+100*px*(1-zoom)+'%,'+100*py*(1-zoom)+'%) scale('+zoom+')';
-  arrow.style.left=px*100+'%';arrow.style.top=py*100+'%';
+  // Translate in the coordinate system of the 3× desktop artwork.
+  scene.style.transform='translate('+100*px*(1-zoom)/3+'%,'+100*py*(1-zoom)/3+'%) scale('+zoom/3+')';
+  mouse.classList.toggle('found',zoom>1.9 && px>.64 && px<.83 && py>.34 && py<.64);
+  arrow.style.left=(px+(playing && px<.62 ? .083*smooth((.62-px)/.2):0))*100+'%';arrow.style.top=py*100+'%';
   let text=Math.round(100*zoom)+'%';
   if(text!==previous){$('percent').textContent=text;previous=text}
   if(!reduced.matches) {
@@ -61,7 +64,8 @@ function paint(now){
   }else{mouse.style.transform='';zip.style.transform=''}
   $('minus').disabled=target<=1.001;
   $('plus').disabled=target>=3.999;
-  desk.style.cursor=target>1.05?'zoom-out':'zoom-in';
+  desk.style.cursor=!playing&&target>1.05?'zoom-out':'zoom-in';
+  $('pin').disabled=!held && zoom<1.005;
   if(playing||Math.abs(zoom-target)+Math.abs(px-x)+Math.abs(py-y)>.0003)request();
 }
 desk.addEventListener('pointermove',e=>{if(!playing&&!held&&zoom>1){point(e);request()}});

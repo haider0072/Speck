@@ -8,8 +8,8 @@
 <meta name="description" content="Hold Left Ctrl and scroll to zoom your whole Windows desktop. Pan gently, pin your view and snip the details.">
 <meta property="og:image" content="https://haider0072.github.io/SmoothZoom/banner.png">
 <link rel="icon" href="icon.svg">
-<link rel="stylesheet" href="style.css">
-<script src="demo.js" defer></script>
+<link rel="stylesheet" href="style.css?v=2">
+<script src="demo.js?v=2" defer></script>
 </head>
 <body>
 <header><nav class="shell" aria-label="Main">
@@ -20,12 +20,12 @@
 <div class="sun"><div class="shell hero">
 <div class="copy">
 <h1>Zoom your<br><em>whole</em> screen.</h1>
-<p>Hold <kbd>Left Ctrl</kbd> and scroll to zoom in on anything under your pointer. Works across Windows, from tiny text to the taskbar.</p>
+<p>Hold <kbd>Left Ctrl</kbd> and scroll your mouse wheel or swipe with two fingers on your trackpad. Zoom in on anything in Windows, even the taskbar.</p>
 <a class="download" href="https://github.com/haider0072/SmoothZoom/releases/latest/download/SmoothZoom.exe"><svg viewBox="0 0 22 22" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M0 0h10v10H0zm12 0h10v10H12zM0 12h10v10H0zm12 0h10v10H12z"/></svg>Download for Windows</a>
 <div class="meta">Windows 11 x64 <b>·</b> Portable EXE <b>·</b> <a href="https://github.com/haider0072/SmoothZoom/releases/latest">v1.2.0</a></div>
 </div>
 <div class="play">
-<div class="hint"><span>Try it right here</span><svg width="55" height="31" viewBox="0 0 60 34" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4Q43 -1 49 29M39 21L50 30L56 17"/></svg></div>
+<div class="hint"><span>Click or scroll to zoom</span><svg width="55" height="31" viewBox="0 0 60 34" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4Q43 -1 49 29M39 21L50 30L56 17"/></svg></div>
 <div class="device" role="group" aria-label="Interactive desktop zoom demo">
 <div id="screen" class="screen" tabindex="0" aria-label="Simulated desktop. Click, tap, or scroll to zoom. Move to explore. Press H to hold, 0 to reset.">
 <div class="scene">
@@ -49,17 +49,17 @@
 <button id="reset" title="Reset to 100%">Reset</button>
 </div>
 </div>
-<div class="friend" aria-hidden="true"><img src="mimo.svg" alt=""><span></span></div>
+<div class="friend" aria-hidden="true"><img src="mimo.svg" alt=""><span></span><b>!</b></div>
 </div>
 </div></div>
 <section class="shell shortcuts" id="shortcuts">
-<div class="intro"><h2>Small moves.<br>Big details.</h2><p>Right-click Zip in the system tray to pick your pan speed. Start with Gentle, or choose Edge only to keep things still until you reach the edge.</p></div>
+<div class="intro"><h2>Small moves.<br>Big details.</h2><p>Right-click Zip in the system tray to pick your pan speed. Start with Gentle, or choose Edge only to keep things still until you reach the edge.</p><p>Taking a screenshot? SmoothZoom holds the view for supported Windows snips. Use <strong>Ctrl + Alt + S</strong> to copy the detail at its zoomed size.</p></div>
 <div class="rows">
 <div><span>Zoom in or out</span><kbd>Left Ctrl + scroll</kbd></div>
 <div><span>Hold or release the view</span><kbd>Ctrl + Alt + H</kbd></div>
 <div><span>Drag to copy a zoomed snip</span><kbd>Ctrl + Alt + S</kbd></div>
 <div><span>Back to 100%</span><kbd>Ctrl + Alt + 0</kbd></div>
-<p>Already zoomed in? The last three shortcuts are ready. A snip returns you to 100%. Press Esc to cancel.</p>
+<p>The last three shortcuts work while zoomed in. Drag to copy a snip or press Esc to cancel. Either way, you’re back at 100%.</p>
 </div>
 </section>
 </main>
