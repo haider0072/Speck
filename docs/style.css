@@ -16,7 +16,7 @@ nav a,.download{text-decoration:none}
 .logo{font-weight:900;font-size:clamp(30px,2.85vw,41px);letter-spacing:-.07em;font-style:italic;line-height:1}
 .logo img{width:1.8em;height:1.8em;margin-right:.13em;transform:rotate(-9deg);transition:transform .24s}
 .links{gap:clamp(20px,2.5vw,42px);font-size:16px;font-weight:700}
-.sheet-trigger{gap:9px;min-height:44px}
+.sheet-trigger{gap:9px;min-height:44px;border-radius:9px}
 .sheet-trigger svg{transition:transform .2s}
 .sheet-trigger:hover svg,.sheet-trigger[aria-expanded=true] svg{transform:rotate(-9deg) translateY(-2px)}
 .sheet-trigger:hover{text-decoration:underline;text-underline-offset:5px}
@@ -156,5 +156,27 @@ dialog[open]:not(.closing) .rows>div{animation:roll-in .28s cubic-bezier(.22,.8,
   .meta{margin-top:9px;font-size:11px}.download{font-size:14px;padding:10px 17px}
   .hint{top:-39px;font-size:16px}.tools{padding:4px}.friend{bottom:48px}
   .play{max-width:clamp(270px,49dvh,367px)}
+}
+@media(max-width:800px) and (min-height:716px) and (max-height:994px){
+  .hero{gap:clamp(49px,7dvh,62px);padding:12px 0 20px}
+  .play{max-width:min(510px,48dvh)}.copy p{margin:1.85dvh auto}.hint{top:-42px}
+}
+@media(max-width:800px) and (max-height:613px){
+  .hero{gap:41px;padding:7px 0 14px}.meta{margin-top:7px}
+  .copy p{margin:9px auto}.play{max-width:47dvh}.hint{top:-36px}
+}
+@media(min-width:550px) and (max-height:485px) and (orientation:landscape){
+  nav{height:clamp(46px,13.6dvh,64px)}.shell{width:93%;max-width:1080px}
+  .logo{font-size:23px}.links{font-size:13px}.star{padding:5px 12px}
+  .hero{display:grid;grid-template-columns:minmax(0,.93fr) minmax(0,1.07fr);gap:3%;padding:32px 0 12px}
+  .copy{text-align:left}h1{font-size:clamp(31px,min(6vw,11dvh),53px)}
+  .copy p{font-size:clamp(13px,3.6dvh,16px);line-height:1.38;margin:10px 0}
+  .download{padding:9px 13px;font-size:13px;gap:9px;margin:0}
+  .meta{justify-content:flex-start;font-size:11px;margin:9px 0 0;gap:6px}
+  .play{max-width:clamp(255px,calc((100dvh - 154px)*1.56),465px)}
+  .tools{gap:1px;padding:2px}.tools button{padding:0 4px;font-size:13px;min-width:26px}
+  .tools output{font-size:14px;width:44px}.friend{bottom:44px;right:-1%}
+  .hint{font-size:15px;top:-32px}.hint svg{width:36px;height:25px;transform:rotate(7deg) translateY(5px)}
+  .device{border-radius:15px;box-shadow:4px 5px 0}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
