@@ -8,8 +8,8 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle(Speck.ProductInfo.DisplayName)]
 [assembly: AssemblyProduct(Speck.ProductInfo.DisplayName)]
 [assembly: AssemblyDescription("Cursor-following desktop zoom for Windows")]
-[assembly: AssemblyVersion("1.3.1.0")]
-[assembly: AssemblyFileVersion("1.3.1.0")]
+[assembly: AssemblyVersion("1.4.0.0")]
+[assembly: AssemblyFileVersion("1.4.0.0")]
 
 namespace Speck
 {
@@ -25,6 +25,7 @@ namespace Speck
         Flyout panel;
         ShortcutEditor editor;
         Guide guide;
+        UpdateWindow updates;
         int Percent { get { return zoom.Active ? Math.Max(101,(int)Math.Round(zoom.Level*100)) : 100; } }
         Zoom zoom;
         Input input;
@@ -185,6 +186,26 @@ namespace Speck
                 Command(id);
             } finally { menuOpen = false; }
         }
+        void CheckForUpdates()
+        {
+            if (panel != null) panel.Close();
+            if (updates == null) {
+                try {
+                    updates = new UpdateWindow();
+                    updates.FormClosed += delegate { updates = null; };
+                    updates.Show();
+                } catch {
+                    if (updates != null) updates.Dispose();
+                    updates = null;
+                    Notify("Couldn't open the update window. Try again.");
+                    return;
+                }
+            }
+            if (updates != null) {
+                Native.SetForegroundWindow(updates.Handle);
+                updates.Activate();
+            }
+        }
         void ShowGuide()
         {
             if (closing || Snip.Open || editor != null) return;
@@ -284,6 +305,7 @@ namespace Speck
                     case 60: Capture(); return;
                     case 61: EditShortcuts(); return;
                     case 62: ShowGuide(); return;
+                    case 63: CheckForUpdates(); return;
                     default: return;
                 }
                 input.Refresh();
@@ -365,6 +387,7 @@ namespace Speck
             if (panel != null) panel.Dispose();
             if (guide != null) guide.Dispose();
             if (editor != null) editor.Dispose();
+            if (updates != null) updates.Dispose();
             if (input != null) input.Dispose();
             if (zoom != null) zoom.Dispose();
             if (tray != null) { tray.Visible = false; tray.Dispose(); }
@@ -376,6 +399,110 @@ namespace Speck
                 Native.WTSUnRegisterSessionNotification(Handle);
                 DestroyHandle();
             }
+        }
+    }
+
+    // A single modeless window shows progress and results without interrupting zoom.
+    internal sealed class UpdateWindow : Form
+    {
+        readonly Version current = Assembly.GetExecutingAssembly().GetName().Version;
+        readonly CancellationTokenSource cancel = new CancellationTokenSource();
+        readonly Label heading = new Label(), detail = new Label(), version = new Label();
+        readonly Button open = new Button(), close = new Button();
+        readonly PictureBox mark = new PictureBox();
+        readonly Font titleFont, bodyFont;
+        bool available;
+
+        internal UpdateWindow()
+        {
+            Text = AccessibleName = "Speck updates";
+            AutoScaleMode = AutoScaleMode.None;
+            FormBorderStyle = FormBorderStyle.FixedDialog;
+            MaximizeBox = MinimizeBox = ShowIcon = false;
+            StartPosition = FormStartPosition.Manual;
+            Point p = Cursor.Position;
+            Rectangle area = Screen.FromPoint(p).WorkingArea;
+            float scale = Math.Min(Flyout.ScaleAt(p), Math.Min((area.Width-16)/420f, (area.Height-56)/224f));
+            Func<int,int> u = n => (int)Math.Round(n * scale);
+            bool hc = SystemInformation.HighContrast, dark = Flyout.IsDark();
+            Color ink = Color.FromArgb(37,34,39), paper = Color.FromArgb(255,252,246);
+            Color yellow = Color.FromArgb(255,219,99);
+            ForeColor = hc ? SystemColors.WindowText : dark ? paper : ink;
+            BackColor = hc ? SystemColors.Window : dark ? ink : paper;
+            ClientSize = new Size(u(420),u(224));
+            Location = new Point(area.Left+(area.Width-Width)/2,area.Top+(area.Height-Height)/2);
+            bodyFont = new Font("Segoe UI",u(14),GraphicsUnit.Pixel);
+            titleFont = new Font("Segoe UI",u(19),FontStyle.Bold,GraphicsUnit.Pixel);
+            Font = bodyFont;
+            mark.Image = Brand.Art("Mark.png");
+            mark.SizeMode = PictureBoxSizeMode.Zoom;
+            mark.SetBounds(u(20),u(19),u(50),u(50));
+            heading.SetBounds(u(82),u(17),u(327),u(29));
+            heading.Font = titleFont;
+            heading.Text = "Checking for updates…";
+            version.SetBounds(u(83),u(45),u(318),u(25));
+            version.Text = "You're running Speck " + current.ToString(3) + ".";
+            detail.SetBounds(u(22),u(85),u(376),u(77));
+            detail.Text = "Looking for the latest stable release on GitHub.";
+            close.SetBounds(u(303),u(170),u(95),u(36));
+            close.Text = "Cancel";
+            close.Click += delegate { Close(); };
+            open.SetBounds(u(101),u(170),u(192),u(36));
+            open.Text = "Open GitHub Releases";
+            open.Visible = false;
+            open.Click += OpenReleases;
+            foreach (var button in new[] { close, open }) {
+                button.FlatStyle = hc ? FlatStyle.System : FlatStyle.Flat;
+                button.FlatAppearance.BorderColor = ForeColor;
+            }
+            if (!hc) {
+                open.FlatAppearance.BorderSize = 0;
+                open.BackColor = yellow;
+                open.ForeColor = ink;
+            }
+            Controls.AddRange(new Control[] {mark, heading, version, detail, close, open});
+            AcceptButton = CancelButton = close;
+        }
+
+        protected override async void OnShown(EventArgs e)
+        {
+            base.OnShown(e);
+            Updates.Result result;
+            try { result = await Updates.CheckAsync(current, cancel.Token); }
+            catch (Exception) { result = new Updates.Result(Updates.State.Unavailable); }
+            if (IsDisposed || Disposing || cancel.IsCancellationRequested) return;
+            ShowResult(result);
+        }
+        void ShowResult(Updates.Result result)
+        {
+            heading.Text = result.Title;
+            detail.Text = result.Details;
+            close.Text = "Close";
+            open.Visible = available = result.Status == Updates.State.Available;
+            AccessibleDescription = heading.Text + ". " + version.Text + " " + detail.Text;
+            AccessibilityNotifyClients(AccessibleEvents.DescriptionChange,-1);
+        }
+        void OpenReleases(object sender, EventArgs e)
+        {
+            if (!available) return;
+            try {
+                using (System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(
+                    Updates.ReleasePage) { UseShellExecute = true })) {}
+                Close();
+            } catch (Exception) {
+                detail.Text = "Couldn't open your browser. Visit\n" + Updates.ReleasePage;
+            }
+        }
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing && !IsDisposed) {
+                cancel.Cancel();
+                cancel.Dispose();
+                if (mark.Image != null) mark.Image.Dispose();
+                titleFont.Dispose();
+                bodyFont.Dispose();
+            }
+            base.Dispose(disposing);
         }
     }
 }

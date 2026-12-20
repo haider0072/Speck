@@ -118,5 +118,6 @@ internal static class Checks
         SnipChecks.Run();
         ShortcutsChecks.Run();
         Console.WriteLine("{0} motion and shortcut checks passed. Snip tests passed.", checks);
+        Console.WriteLine("{0} update checks passed.", UpdatesChecks.Run());
     }
 }

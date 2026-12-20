@@ -12,11 +12,11 @@ RequestExecutionLevel user
 ManifestDPIAware true
 Icon "..\app\Speck.ico"
 UninstallIcon "..\app\Speck.ico"
-VIProductVersion "1.3.1.0"
+VIProductVersion "1.4.0.0"
 VIAddVersionKey "ProductName" "Speck"
-VIAddVersionKey "ProductVersion" "1.3.1"
+VIAddVersionKey "ProductVersion" "1.4.0"
 VIAddVersionKey "FileDescription" "Speck Setup"
-VIAddVersionKey "FileVersion" "1.3.1.0"
+VIAddVersionKey "FileVersion" "1.4.0.0"
 VIAddVersionKey "LegalCopyright" "Speck contributors"
 SetCompressor /SOLID lzma
 SilentInstall silent

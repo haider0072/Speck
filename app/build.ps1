@@ -13,11 +13,12 @@ try {
     foreach ($name in 'Scene','TrayScene','Zip','Mimo','Cheese') {
         $ui += "/resource:Welcome\$name.png,$name.png"
     }
-    & $compiler @options @ui /resource:Mark.png /resource:Sleep.png /resource:Look.png /resource:Hold.png "/out:$bin\Speck.exe" Welcome\WelcomeWindow.cs App.cs Flyout.cs Shortcuts.cs ShortcutEditor.cs Native.cs Input.cs Menu.cs Zoom.cs Viewport.cs Preferences.cs Snip.cs SnipWatch.cs Welcome\Guide.cs
+    $updates = @('/r:System.Net.Http.dll','/r:System.Runtime.Serialization.dll')
+    & $compiler @options @ui @updates /resource:Mark.png /resource:Sleep.png /resource:Look.png /resource:Hold.png "/out:$bin\Speck.exe" Welcome\WelcomeWindow.cs App.cs Updates.cs Flyout.cs Shortcuts.cs ShortcutEditor.cs Native.cs Input.cs Menu.cs Zoom.cs Viewport.cs Preferences.cs Snip.cs SnipWatch.cs Welcome\Guide.cs
     if ($LASTEXITCODE -ne 0) { throw "Build failed ($LASTEXITCODE)" }
     Get-Item -LiteralPath "$bin\Speck.exe" | Select-Object FullName,Length
     if ($Test) {
-        & $compiler @options /target:exe "/out:$bin\Checks.exe" Checks.cs Shortcuts.cs ShortcutsChecks.cs Native.cs Zoom.cs Viewport.cs Preferences.cs Snip.cs SnipWatch.cs SnipChecks.cs PanChecks.cs
+        & $compiler @options @updates /target:exe "/out:$bin\Checks.exe" Checks.cs Shortcuts.cs ShortcutsChecks.cs Native.cs Zoom.cs Viewport.cs Preferences.cs Snip.cs SnipWatch.cs SnipChecks.cs PanChecks.cs Updates.cs UpdatesChecks.cs
         if ($LASTEXITCODE -ne 0) { throw "Check build failed ($LASTEXITCODE)" }
         & "$bin\Checks.exe"
         if ($LASTEXITCODE -ne 0) { throw "Checks failed ($LASTEXITCODE)" }

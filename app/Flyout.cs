@@ -36,7 +36,9 @@ namespace Speck
     // Open only on request. Button controls retain UI Automation, keyboard focus and access.
     internal sealed class Flyout : Form
     {
-        const int PanelWidth=328, PanelHeight=610;
+        const int MainTop=82, MainRows=14, MainRowHeight=32, GroupGap=12;
+        const int FooterTop=MainTop+MainRows*MainRowHeight+2*GroupGap;
+        const int PanelWidth=328, PanelHeight=FooterTop+56;
         internal const int MinimumAreaWidth=PanelWidth+8, MinimumAreaHeight=PanelHeight+8;
         [DllImport("dwmapi.dll")]
         static extern int DwmSetWindowAttribute(IntPtr hwnd, int key, ref int value, int size);
@@ -60,7 +62,7 @@ namespace Speck
         readonly Bitmap awake, asleep, look, hold;
         readonly Font title, normal, bold, small;
         readonly Color ink, subtle, hover, divider, accent, bg, tag;
-        readonly Row[] rows = new Row[15];
+        readonly Row[] rows = new Row[MainRows+2];
         readonly Rectangle area;
         readonly Point anchor;
         bool paused, startup, holding;
@@ -171,12 +173,17 @@ namespace Speck
             r.Bounds=new Rectangle(U(8),U(y),U(PanelWidth-16),U(y+height)-U(y));
             r.Visible=true; r.Invalidate();
         }
+        void SetMain(int index,int id,string label,string value,bool on=false,bool enabled=true)
+        {
+            int top=MainTop+index*MainRowHeight+(index>=4?GroupGap:0);
+            Set(index,id,label,value,top,on,enabled,MainRowHeight);
+        }
         void SetZoomActions()
         {
             bool zoomed=!paused && percent>100;
-            Set(0,3,"Reset zoom",Shortcuts.Label(prefs.Bindings[3]),82,false,zoomed);
-            Set(1,8,holding?"Release view":"Hold view",Shortcuts.Label(prefs.Bindings[1]),116,false,zoomed);
-            Set(2,60,"Capture selection",Shortcuts.Label(prefs.Bindings[2]),150,false,zoomed);
+            SetMain(0,3,"Reset zoom",Shortcuts.Label(prefs.Bindings[3]),false,zoomed);
+            SetMain(1,8,holding?"Release view":"Hold view",Shortcuts.Label(prefs.Bindings[1]),false,zoomed);
+            SetMain(2,60,"Capture selection",Shortcuts.Label(prefs.Bindings[2]),false,zoomed);
         }
         string[] Options(int section)
         {
@@ -210,19 +217,19 @@ namespace Speck
                 ClientSize=new Size(U(PanelWidth),U(PanelHeight));
                 SetZoomActions();
                 used=3;
-                Set(used++,9,"Auto-hold for Windows snips","",184,prefs.AutoHold);
+                SetMain(used++,9,"Auto-hold for Windows snips","",prefs.AutoHold);
                 foreach (int section in sections){
-                    int y=232+(used-4)*34;
-                    Set(used++,-section,headings[section/10-1],section==10?prefs.KeyName:Options(section)[Selected(section)],y);
-                    if (section==10) Set(used++,61,"Custom shortcuts…","",y+34);
+                    SetMain(used++,-section,headings[section/10-1],section==10?prefs.KeyName:Options(section)[Selected(section)]);
+                    if (section==10) SetMain(used++,61,"Custom shortcuts…","");
                 }
-                Set(used++,5,"Reverse scroll","",436,prefs.Reverse);
-                Set(used++,6,"Start with Windows","",470,startup);
-                Set(used++,62,"Quick tour…","",504);
-                Set(used++,4,paused?"Resume":"Pause","",554);
-                Set(used++,7,"Exit","",554);
-                rows[used-2].Bounds=Box(10,554,150,44);
-                rows[used-1].Bounds=Box(168,554,150,44);
+                SetMain(used++,5,"Reverse scroll","",prefs.Reverse);
+                SetMain(used++,6,"Start with Windows","",startup);
+                SetMain(used++,62,"Quick tour…","");
+                SetMain(used++,63,"Check for updates","");
+                Set(used++,4,paused?"Resume":"Pause","",FooterTop);
+                Set(used++,7,"Exit","",FooterTop);
+                rows[used-2].Bounds=Box(10,FooterTop,150,44);
+                rows[used-1].Bounds=Box(168,FooterTop,150,44);
             }else{
                 string[] values=Options(page);
                 int h=page==50?54:36;
@@ -277,9 +284,9 @@ namespace Speck
                 paused?subtle:(holding||dark)?headerInk:tag,TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter|TextFormatFlags.NoPadding|TextFormatFlags.SingleLine);
             using(var b=new SolidBrush(divider)){
                 if(page==0){
-                    g.FillRectangle(b,U(20),U(225),U(288),1);
-                    g.FillRectangle(b,U(20),U(546),U(288),1);
-                    g.FillRectangle(b,U(164),U(564),1,U(24));
+                    g.FillRectangle(b,U(20),U(MainTop+4*MainRowHeight+GroupGap/2),U(288),1);
+                    g.FillRectangle(b,U(20),U(FooterTop-GroupGap/2),U(288),1);
+                    g.FillRectangle(b,U(164),U(FooterTop+10),1,U(24));
                 }else{
                     g.FillRectangle(b,U(20),U(121),U(288),1);
                 }
@@ -308,6 +315,7 @@ namespace Speck
                     }
                     TextLine(g,row.Text,bold,color,Box(x+18,0,76,44));
                 }else{
+                    int height=page==0?MainRowHeight:34, mid=height/2;
                     if(id==0){
                         g.DrawLines(pen,new[]{new Point(U(19),U(12)),new Point(U(14),U(17)),new Point(U(19),U(22))});
                     }
@@ -316,24 +324,28 @@ namespace Speck
                         TextLine(g,row.Value,small,subtle,Box(12,27,258,20));
                     }else{
                         bool action=id==3 || id==8 || id==60;
-                        TextLine(g,row.Text,id==0?bold:normal,color,Box(id==0?32:12,0,IsSwitch(id)?245:170,34));
+                        TextLine(g,row.Text,id==0?bold:normal,color,Box(id==0?32:12,0,IsSwitch(id)?245:170,height));
                         if(row.Value!="") {
                             var value=row.Value;
                             if (action || id==-10) {
                                 if (value.Length>16) value=value.Replace(" + ","+");
                                 TextLine(g,value,action || value.Length>12?small:normal,row.Enabled?subtle:color,
-                                    action ? Box(148,0,152,34):Box(104,0,178,34),true);
-                            } else TextLine(g,value,normal,row.Enabled?subtle:color,Box(182,0,100,34),true);
+                                    action ? Box(148,0,152,height):Box(104,0,178,height),true);
+                            } else TextLine(g,value,normal,row.Enabled?subtle:color,Box(182,0,100,height),true);
                         }
                     }
                     if(id<0 || id==61 || id==62){
                         pen.Color=subtle;
-                        g.DrawLines(pen,new[]{new Point(U(294),U(13)),new Point(U(298),U(17)),new Point(U(294),U(21))});
+                        g.DrawLines(pen,new[]{new Point(U(294),U(mid-4)),new Point(U(298),U(mid)),new Point(U(294),U(mid+4))});
+                    }else if(id==63){
+                        pen.Color=subtle;
+                        g.DrawArc(pen,Box(289,mid-6,12,12),16,311);
+                        g.DrawLines(pen,new[]{new Point(U(296),U(mid-3)),new Point(U(300),U(mid-3)),new Point(U(300),U(mid-7))});
                     }
                     if(IsSwitch(id)){
-                        Pill(g,Box(266,7,34,20),U(10),row.Selected?(dark?tag:Hex(0x252227)):Hex(dark?0x69646A:0xBFBCC0));
+                        Pill(g,Box(266,mid-10,34,20),U(10),row.Selected?(dark?tag:Hex(0x252227)):Hex(dark?0x69646A:0xBFBCC0));
                         using(var b=new SolidBrush(row.Selected?(dark?Hex(0x252227):tag):Color.White))
-                            g.FillEllipse(b,Box(row.Selected?283:269,10,14,14));
+                            g.FillEllipse(b,Box(row.Selected?283:269,mid-7,14,14));
                     }else if(row.Selected){
                         int y=r.Height/2;
                         pen.Width=scale*2; pen.Color=dark?tag:Hex(0xB03516);

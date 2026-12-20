@@ -45,6 +45,15 @@ The last three shortcuts activate only while magnified. If another app owns one,
 
 **Capture selection** takes an in-memory snapshot of the zoomed area on the pointer's display. Drag to copy the rectangle. Press Esc or right-click to cancel. This mode returns to 100%, including on cancel. The overlay lasts up to 90 seconds. Protected content can appear blank.
 
+## Check for updates
+
+Right-click Speck in the Windows tray and choose **Check for updates**. Speck contacts GitHub only when you ask and compares your version with the latest stable release. If a newer version is available, you can open the release page and choose your download. Nothing downloads or installs automatically.
+
+- **Installed with Speck Setup?** Download `SpeckSetup.exe`, exit Speck from the tray, then open the installer and choose **Update Speck**. Your preferences and shortcut choices carry over.
+- **Running portable?** Download `Speck.exe`, exit Speck, and replace your old copy in the same folder.
+
+If your tray menu doesn't have this option yet, get [the latest release](https://github.com/haider0072/Speck/releases/latest) first.
+
 ## Setup & privacy
 
 - The app uses the Windows Magnification API and a low-level mouse hook. It checks relevant shortcut states locally. It does not record keystrokes or send analytics.
@@ -53,7 +62,7 @@ The last three shortcuts activate only while magnified. If another app owns one,
 - If two-finger scrolling goes to the app, try **Trackpad support → On** and hold the key before starting the gesture. This uses a tiny nonactivating input surface under the pointer during the gesture. Choose Off for wheel-only use. Driver behavior can vary.
 - Avoid running another desktop magnifier at the same time. Elevated windows, secure desktops, some games, touch/pen input and unusual monitor layouts may behave differently.
 - To switch from portable, turn off **Start with Windows** in the portable copy and choose **Exit** before running the installer. Versions before 1.2.2 used a separate SmoothZoom settings folder. Setup leaves those files alone.
-- To update or repair an installed copy, exit Speck and run the new installer. It remembers your shortcut choices and preserves your preferences.
+- To repair an installed copy, exit Speck and run the installer again.
 - To remove the installed app, exit Speck and go to **Settings → Apps → Installed apps → Speck → Uninstall**. To remove a portable copy, turn off **Start with Windows**, exit, and delete that copy. Both leave your preferences available for next time.
 
 ## Build & test
