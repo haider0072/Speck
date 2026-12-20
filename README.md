@@ -2,7 +2,7 @@
 
 **Hold Left Ctrl and scroll to zoom your whole desktop.** Works across apps, from a tiny tooltip to the taskbar.
 
-[★ Star on GitHub](https://github.com/haider0072/Speck) · [Download portable EXE](https://github.com/haider0072/Speck/releases/latest/download/Speck.exe) · [Try the interactive demo](https://haider0072.github.io/Speck/)
+[★ Star on GitHub](https://github.com/haider0072/Speck) · [Download Speck Setup](https://github.com/haider0072/Speck/releases/latest/download/SpeckSetup.exe) · [Portable EXE](https://github.com/haider0072/Speck/releases/latest/download/Speck.exe) · [Try the interactive demo](https://haider0072.github.io/Speck/)
 
 ![Speck — Full-screen zoom for Windows](docs/banner.svg)
 
@@ -14,7 +14,7 @@ The first time you install, a short tour lets you zoom in on a piece of cheese a
 
 **Run portable** — Save `Speck.exe` somewhere permanent and open it. The app starts directly in the tray. Keep the file there if you enable **Start with Windows**.
 
-Both builds target Windows 11 x64 with .NET Framework 4.8. They run as the current user and are unsigned. If a release only includes the portable file, you can [build the installer](#build--test) from this branch.
+Both builds target Windows 11 x64 with .NET Framework 4.8. They run as the current user and are unsigned. You can also [build both from source](#build--test).
 
 ## Give it a spin
 
