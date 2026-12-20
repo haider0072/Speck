@@ -12,6 +12,22 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - name: Update the runner's WinGet client to support schema 1.28
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = 'https://github.com/microsoft/winget-cli/releases/download/v1.30.320'
+          $bundle = 'Microsoft.DesktopAppInstaller_8wekyb3d8bbwe.msixbundle'
+          $deps = 'DesktopAppInstaller_Dependencies.zip'
+          Push-Location $env:RUNNER_TEMP
+          Invoke-WebRequest -UseBasicParsing "$root/$bundle" -OutFile $bundle
+          Invoke-WebRequest -UseBasicParsing "$root/$deps" -OutFile $deps
+          if ((Get-FileHash $bundle).Hash -ne 'b2e5161a4e767b18965712a709ddb1b9c01e277a315deb0e125637fa2e627a3c') { throw 'Bundle mismatch' }
+          if ((Get-FileHash $deps).Hash -ne '30201a7a84d2204ec2f22729794f86f726cde5c6f33437d1e54a2bc113b500a0') { throw 'Dependencies mismatch' }
+          Expand-Archive -LiteralPath $deps -DestinationPath 'win-dependencies'
+          $paths = @(Get-ChildItem -LiteralPath 'win-dependencies/x64' -File -Recurse | Where-Object { $_.Extension -in '.appx','.msix' } | Select-Object -ExpandProperty FullName)
+          Add-AppxPackage -Path $bundle -DependencyPath $paths
+          Pop-Location
       - name: Validate release manifests
         shell: pwsh
         run: |
