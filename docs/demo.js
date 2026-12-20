@@ -157,3 +157,70 @@ document.addEventListener('keydown',e=>{
 function followHash(){if(location.hash==='#shortcuts')showKeys();else if(sheet.open)hideKeys()}
 window.addEventListener('hashchange',followHash);
 label();request();followHash();
+
+// Keep the release and repository links usable if GitHub is unavailable.
+function githubCounts(){
+  const repo='https://api.github.com/repos/haider0072/Speck';
+  const interval=5*60*1000;
+  const short=new Intl.NumberFormat('en',{notation:'compact',maximumSignificantDigits:3});
+  const valid=n=>Number.isSafeInteger(n) && n>=0;
+
+  async function read(path){
+    const response=await fetch(repo+path,{signal:AbortSignal.timeout(8000),credentials:'omit'});
+    if(!response.ok)throw new Error('GitHub unavailable');
+    return response.json();
+  }
+  async function downloads(){
+    let total=0;
+    for(let page=1;;page++){
+      const releases=await read('/releases?per_page=100&page='+page);
+      if(!Array.isArray(releases))throw new Error('Invalid release data');
+      for(const release of releases){
+        if(release.draft)continue;
+        for(const asset of release.assets){
+          if(!/\.exe$/i.test(asset.name))continue;
+          if(!valid(asset.download_count))throw new Error('Invalid download count');
+          total+=asset.download_count;
+        }
+      }
+      if(releases.length<100)return total;
+    }
+  }
+  function show(id,n){
+    const node=$(id),link=node.closest('a');
+    const label=id==='stars'?'star':'download';
+    const unit=label+(n===1?'':'s');
+    const exact=n.toLocaleString('en')+' '+unit;
+    node.textContent=n>=10000?short.format(n):n.toLocaleString('en');
+    if(id==='downloads')$('download-label').textContent=' '+unit;
+    link.title=id==='stars'?exact+' on GitHub':exact+' across all releases';
+    link.setAttribute('aria-label',id==='stars'?'Star on GitHub, '+exact:link.title);
+  }
+  function watch(id,load){
+    const key='speck:'+id;
+    let next=0;
+    async function refresh(){
+      if(document.hidden || Date.now()<next)return;
+      next=Date.now()+interval;
+      try{
+        const cached=JSON.parse(localStorage.getItem(key));
+        if(valid(cached?.value)){
+          show(id,cached.value);
+          if(cached.until>Date.now() && cached.until<=next)return;
+        }
+      }catch{} // Storage can be disabled.
+      try{
+        const value=await load();
+        if(!valid(value))return;
+        show(id,value);
+        localStorage.setItem(key,JSON.stringify({value,until:next}));
+      }catch{} // Leave the last successful count in place.
+    }
+    refresh();
+    document.addEventListener('visibilitychange',refresh);
+    setInterval(refresh,interval);
+  }
+  watch('downloads',downloads);
+  watch('stars',async()=>(await read('')).stargazers_count);
+}
+githubCounts();
