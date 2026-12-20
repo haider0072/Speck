@@ -1,7 +1,7 @@
 using System;
 using System.Drawing;
 
-namespace SmoothZoom
+namespace Speck
 {
     // Exercise the same stateful viewport that the compositor uses. No desktop access.
     internal static class PanChecks

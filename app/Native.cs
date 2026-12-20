@@ -2,9 +2,8 @@ using System;
 using System.Runtime.InteropServices;
 using System.Drawing;
 
-namespace SmoothZoom
+namespace Speck
 {
-    // The executable, shortcuts and preference paths retain their original names.
     internal static class ProductInfo
     {
         internal const string DisplayName = "Speck";

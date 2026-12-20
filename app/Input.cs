@@ -4,7 +4,7 @@ using System.Drawing;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
-namespace SmoothZoom
+namespace Speck
 {
     // Some browsers handle precision gestures before Windows creates mouse-wheel input.
     // A nonactivating hit target under the pointer lets normal Windows gesture conversion
@@ -20,7 +20,7 @@ namespace SmoothZoom
             held = enabled;
             scroll = onScroll;
             CreateHandle(new CreateParams {
-                Caption = "SmoothZoom.Gesture",
+                Caption = "Speck.Gesture",
                 Style = unchecked((int)0x80000000), // popup
                 ExStyle = 0x08080088, // no activate, layered, tool, topmost
                 Width = 27, Height = 27
@@ -67,6 +67,7 @@ namespace SmoothZoom
 
     internal sealed class Input : IDisposable
     {
+        static readonly Func<int,bool> IsDown = Native.Down;
         readonly IntPtr host;
         readonly Preferences prefs;
         readonly Zoom zoom;
@@ -113,12 +114,7 @@ namespace SmoothZoom
         }
         bool Armed()
         {
-            if (paused || blocked || !Native.Down(prefs.KeyCode)) return false;
-            // Other multi-key gestures belong to the foreground app or OS.
-            if (Native.Down(0x5B) || Native.Down(0x5C)) return false;
-            if (prefs.Key < 3) return !Native.Down(0x12) && !Native.Down(0x10);
-            if (prefs.Key == 3) return !Native.Down(0x11) && !Native.Down(0x10);
-            return !Native.Down(0x12) && !Native.Down(0x11);
+            return !paused && !blocked && Shortcuts.Held(prefs.Bindings[0], IsDown);
         }
         void Poll()
         {

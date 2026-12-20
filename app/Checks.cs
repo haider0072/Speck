@@ -1,5 +1,5 @@
 using System;
-using SmoothZoom;
+using Speck;
 
 // Pure checks. No Win32 calls, hooks or desktop changes.
 internal static class Checks
@@ -116,6 +116,7 @@ internal static class Checks
         }
         checks+=PanChecks.Run();
         SnipChecks.Run();
+        ShortcutsChecks.Run();
         Console.WriteLine("{0} motion and shortcut checks passed. Snip tests passed.", checks);
     }
 }

@@ -2,7 +2,7 @@
 
 [Setup, shortcuts and privacy](../README.md)
 
-Speck is the new name for SmoothZoom. The public download is `Speck.exe`. The build script and earlier installations keep the `SmoothZoom.exe` filename. The settings folder and shortcut paths stay the same.
+The build creates `bin\Speck.exe`. Speck stores preferences in `%LOCALAPPDATA%\Speck\preferences.ini`. When you enable **Start with Windows**, it adds `Speck.lnk` to your Startup folder.
 
 Run `.\build.ps1 -Test` in PowerShell from this directory. The build uses the .NET Framework x64 compiler included on the target Windows machine. The app is portable and the compiled icons are included.
 
@@ -11,6 +11,7 @@ Run `.\build.ps1 -Test` in PowerShell from this directory. The build uses the .N
 - `Zoom.cs` and `Viewport.cs` handle animation, pan behavior and Windows magnification.
 - `SnipWatch.cs` observes Windows snipping shortcuts while zoomed.
 - `Snip.cs` handles the explicit local rectangle capture.
+- `Shortcuts.cs` validates key combinations. `ShortcutEditor.cs` records them only while a shortcut field is active.
 - `Preferences.cs`, `Menu.cs` and `Flyout.cs` manage settings and the UI.
 
 ## Command line
@@ -23,7 +24,7 @@ Run the executable with `/menu` to open settings, `/reset` to clear the current 
 
 ```powershell
 $compiler = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
-& $compiler /nologo /platform:x64 /target:winexe /win32manifest:SmoothZoom.manifest /out:bin\Bench.exe Bench.cs Native.cs Zoom.cs Viewport.cs
+& $compiler /nologo /platform:x64 /target:winexe /win32manifest:Speck.manifest /out:bin\Bench.exe Bench.cs Native.cs Zoom.cs Viewport.cs Shortcuts.cs
 Start-Process .\bin\Bench.exe -WindowStyle Hidden -Wait
 Get-Content .\bin\Bench.log -TotalCount 4
 ```

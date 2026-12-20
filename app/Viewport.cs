@@ -1,7 +1,7 @@
 using System;
 using System.Drawing;
 
-namespace SmoothZoom
+namespace Speck
 {
     // The offset is in source pixels. Keep sub-pixel state here so that rounding
     // for the Win32 call never feeds back into pursuit or zoom interpolation.

@@ -2,7 +2,7 @@ using System;
 using System.Drawing;
 using System.Drawing.Imaging;
 
-namespace SmoothZoom
+namespace Speck
 {
     // Generated images and a fake destination only. No desktop, HWND or clipboard access.
     public static class SnipChecks

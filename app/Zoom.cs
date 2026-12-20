@@ -2,8 +2,9 @@ using System;
 using System.Drawing;
 using System.Diagnostics;
 using System.Threading;
+using System.Windows.Forms;
 
-namespace SmoothZoom
+namespace Speck
 {
     // Logarithmic motion makes a wheel notch feel the same at 1.2x and 4x.
     internal sealed class Motion
@@ -133,6 +134,12 @@ namespace SmoothZoom
         internal bool Active { get { return active; } }
         internal float Level { get { return lastLevel; } }
         internal bool HasResetKey { get { return registered; } }
+        internal Keys[] Bindings = Shortcuts.Defaults();
+        internal static bool Register(IntPtr window, int id, Keys chord)
+        {
+            return Native.RegisterHotKey(window, id, Shortcuts.Modifiers(chord) | 0x4000u,
+                                         (uint)(chord & Keys.KeyCode));
+        }
         internal event Action<string> Problem;
 
         internal Zoom(IntPtr window)
@@ -176,9 +183,9 @@ namespace SmoothZoom
                 }
                 active = true;
                 desktop = Native.Desktop();
-                registered = Native.RegisterHotKey(hwnd, Native.ResetId, 0x4003, 0x30);
-                holdKey = Native.RegisterHotKey(hwnd, Native.HoldId, 0x4003, 0x48);
-                captureKey = Native.RegisterHotKey(hwnd, Native.SnipId, 0x4003, 0x53);
+                registered = Register(hwnd, Native.ResetId, Bindings[3]);
+                holdKey = Register(hwnd, Native.HoldId, Bindings[1]);
+                captureKey = Register(hwnd, Native.SnipId, Bindings[2]);
                 if (!registered || !holdKey || !captureKey)
                     Warn("Another app uses a zoom shortcut. The same actions are available in the tray menu.");
             }

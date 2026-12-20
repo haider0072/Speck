@@ -6,7 +6,7 @@ using System.Runtime.InteropServices;
 using System.Reflection;
 using Microsoft.Win32;
 
-namespace SmoothZoom
+namespace Speck
 {
     internal static class Brand
     {
@@ -36,7 +36,7 @@ namespace SmoothZoom
     // Open only on request. Button controls retain UI Automation, keyboard focus and access.
     internal sealed class Flyout : Form
     {
-        const int PanelWidth=328, PanelHeight=542;
+        const int PanelWidth=328, PanelHeight=576;
         internal const int MinimumAreaWidth=PanelWidth+8, MinimumAreaHeight=PanelHeight+8;
         [DllImport("dwmapi.dll")]
         static extern int DwmSetWindowAttribute(IntPtr hwnd, int key, ref int value, int size);
@@ -60,7 +60,7 @@ namespace SmoothZoom
         readonly Bitmap awake, asleep, look, hold;
         readonly Font title, normal, bold, small;
         readonly Color ink, subtle, hover, divider, accent, bg, tag;
-        readonly Row[] rows = new Row[13];
+        readonly Row[] rows = new Row[14];
         readonly Rectangle area;
         readonly Point anchor;
         bool paused, startup, holding;
@@ -174,9 +174,9 @@ namespace SmoothZoom
         void SetZoomActions()
         {
             bool zoomed=!paused && percent>100;
-            Set(0,3,"Reset zoom","Ctrl + Alt + 0",82,false,zoomed);
-            Set(1,8,holding?"Release view":"Hold view","Ctrl + Alt + H",116,false,zoomed);
-            Set(2,60,"Capture selection","Ctrl + Alt + S",150,false,zoomed);
+            Set(0,3,"Reset zoom",Shortcuts.Label(prefs.Bindings[3]),82,false,zoomed);
+            Set(1,8,holding?"Release view":"Hold view",Shortcuts.Label(prefs.Bindings[1]),116,false,zoomed);
+            Set(2,60,"Capture selection",Shortcuts.Label(prefs.Bindings[2]),150,false,zoomed);
         }
         string[] Options(int section)
         {
@@ -213,14 +213,15 @@ namespace SmoothZoom
                 Set(used++,9,"Auto-hold for Windows snips","",184,prefs.AutoHold);
                 foreach (int section in sections){
                     int y=232+(used-4)*34;
-                    Set(used++,-section,headings[section/10-1],Options(section)[Selected(section)],y);
+                    Set(used++,-section,headings[section/10-1],section==10?prefs.KeyName:Options(section)[Selected(section)],y);
+                    if (section==10) Set(used++,61,"Custom shortcuts…","",y+34);
                 }
-                Set(used++,5,"Reverse scroll","",402,prefs.Reverse);
-                Set(used++,6,"Start with Windows","",436,startup);
-                Set(used++,4,paused?"Resume":"Pause","",486);
-                Set(used++,7,"Exit","",486);
-                rows[used-2].Bounds=Box(10,486,150,44);
-                rows[used-1].Bounds=Box(168,486,150,44);
+                Set(used++,5,"Reverse scroll","",436,prefs.Reverse);
+                Set(used++,6,"Start with Windows","",470,startup);
+                Set(used++,4,paused?"Resume":"Pause","",520);
+                Set(used++,7,"Exit","",520);
+                rows[used-2].Bounds=Box(10,520,150,44);
+                rows[used-1].Bounds=Box(168,520,150,44);
             }else{
                 string[] values=Options(page);
                 int h=page==50?54:36;
@@ -233,7 +234,7 @@ namespace SmoothZoom
             if (page==0) Place();
             ResumeLayout(false);
             if (prior!=page && anchored) {
-                int focus=page==0?Array.IndexOf(sections,prior)+4:Selected(page)+1;
+                int focus=page==0?Array.IndexOf(sections,prior)+(prior==10?4:5):Selected(page)+1;
                 rows[focus].Focus();
             }
             Invalidate(true);
@@ -247,7 +248,7 @@ namespace SmoothZoom
         static void TextLine(Graphics g,string str,Font font,Color color,Rectangle rect, bool right=false)
         {
             TextRenderer.DrawText(g,str,font,rect,color,TextFormatFlags.NoPadding|TextFormatFlags.VerticalCenter|
-                TextFormatFlags.SingleLine|TextFormatFlags.NoPrefix|(right?TextFormatFlags.Right:TextFormatFlags.Left));
+                TextFormatFlags.SingleLine|TextFormatFlags.NoPrefix|TextFormatFlags.EndEllipsis|(right?TextFormatFlags.Right:TextFormatFlags.Left));
         }
         static void Pill(Graphics g,Rectangle r,int radius,Color c)
         {
@@ -268,6 +269,7 @@ namespace SmoothZoom
             g.DrawImage(paused?asleep:holding?hold:percent>100?look:awake,Box(14,11,52,52));
             TextLine(g,ProductInfo.DisplayName,title,ink,Box(76,12,158,29));
             string shortcut=holding?"View held":prefs.KeyName+" + Scroll";
+            if (shortcut.Length>22) shortcut=shortcut.Replace(" + ","+");
             TextLine(g,shortcut,small,dark?subtle:headerInk,Box(77,39,155,19));
             Pill(g,Box(239,23,70,28),U(14),paused?(dark?hover:Hex(0xFFF1BE)):holding?accent:dark?tag:headerInk);
             TextRenderer.DrawText(g,paused?"Paused":percent+"%",bold,Box(239,23,70,28),
@@ -275,8 +277,8 @@ namespace SmoothZoom
             using(var b=new SolidBrush(divider)){
                 if(page==0){
                     g.FillRectangle(b,U(20),U(225),U(288),1);
-                    g.FillRectangle(b,U(20),U(478),U(288),1);
-                    g.FillRectangle(b,U(164),U(496),1,U(24));
+                    g.FillRectangle(b,U(20),U(512),U(288),1);
+                    g.FillRectangle(b,U(164),U(530),1,U(24));
                 }else{
                     g.FillRectangle(b,U(20),U(121),U(288),1);
                 }
@@ -314,9 +316,16 @@ namespace SmoothZoom
                     }else{
                         bool action=id==3 || id==8 || id==60;
                         TextLine(g,row.Text,id==0?bold:normal,color,Box(id==0?32:12,0,IsSwitch(id)?245:170,34));
-                        if(row.Value!="") TextLine(g,row.Value,action?small:normal,row.Enabled?subtle:color,Box(182,0,action?118:100,34),true);
+                        if(row.Value!="") {
+                            var value=row.Value;
+                            if (action || id==-10) {
+                                if (value.Length>16) value=value.Replace(" + ","+");
+                                TextLine(g,value,action || value.Length>12?small:normal,row.Enabled?subtle:color,
+                                    action ? Box(148,0,152,34):Box(104,0,178,34),true);
+                            } else TextLine(g,value,normal,row.Enabled?subtle:color,Box(182,0,100,34),true);
+                        }
                     }
-                    if(id<0){
+                    if(id<0 || id==61){
                         pen.Color=subtle;
                         g.DrawLines(pen,new[]{new Point(U(294),U(13)),new Point(U(298),U(17)),new Point(U(294),U(21))});
                     }

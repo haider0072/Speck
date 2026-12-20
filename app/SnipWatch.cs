@@ -2,7 +2,7 @@ using System;
 using System.Diagnostics;
 using System.Windows.Forms;
 
-namespace SmoothZoom
+namespace Speck
 {
     // Only runs while magnified. Windows still receives its normal shortcuts.
     // Never touches clipboard content, window titles or screen pixels.

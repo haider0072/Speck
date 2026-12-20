@@ -5,17 +5,17 @@ using System.Reflection;
 using System.Threading;
 using System.Windows.Forms;
 
-[assembly: AssemblyTitle(SmoothZoom.ProductInfo.DisplayName)]
-[assembly: AssemblyProduct(SmoothZoom.ProductInfo.DisplayName)]
+[assembly: AssemblyTitle(Speck.ProductInfo.DisplayName)]
+[assembly: AssemblyProduct(Speck.ProductInfo.DisplayName)]
 [assembly: AssemblyDescription("Cursor-following desktop zoom for Windows")]
-[assembly: AssemblyVersion("1.2.1.0")]
-[assembly: AssemblyFileVersion("1.2.1.0")]
+[assembly: AssemblyVersion("1.2.2.0")]
+[assembly: AssemblyFileVersion("1.2.2.0")]
 
-namespace SmoothZoom
+namespace Speck
 {
     internal sealed class App : NativeWindow, IDisposable
     {
-        const string WindowName = "SmoothZoom.{829C59C3-5F41-4FB0-BDB6-61493C489A5D}";
+        const string WindowName = "Speck.{829C59C3-5F41-4FB0-BDB6-61493C489A5D}";
         const int ShowMenuMessage = 0x8110, ResetMessage = 0x8111, ExitMessage = 0x8112;
         Preferences prefs;
         NotifyIcon tray;
@@ -23,6 +23,7 @@ namespace SmoothZoom
         bool showingZoom, showingHold, manualHold;
         SnipWatch watch;
         Flyout panel;
+        ShortcutEditor editor;
         int Percent { get { return zoom.Active ? Math.Max(101,(int)Math.Round(zoom.Level*100)) : 100; } }
         Zoom zoom;
         Input input;
@@ -66,7 +67,7 @@ namespace SmoothZoom
                 Caption = WindowName, ExStyle = 0x80,
                 Style = unchecked((int)0x80000000)
             });
-            zoom = new Zoom(Handle);
+            zoom = new Zoom(Handle) { Bindings = prefs.Bindings };
             zoom.Pan = prefs.Pan;
             zoom.Problem += Notify;
             input = new Input(Handle, prefs, zoom);
@@ -97,9 +98,11 @@ namespace SmoothZoom
             if (!showingZoom) manualHold = false;
             watch.Enable(showingZoom && prefs.AutoHold && !input.Paused);
             tray.Icon = input.Paused ? sleeping : showingHold ? holding : showingZoom ? looking : icon;
-            tray.Text = input.Paused ? ProductInfo.DisplayName + "  |  Paused" :
-                showingHold ? "View held  |  Ctrl + Alt + H to release" :
-                ProductInfo.DisplayName + "  |  " + prefs.KeyName + " + scroll\nReset  Ctrl + Alt + 0";
+            string tip = input.Paused ? ProductInfo.DisplayName + "  |  Paused" :
+                showingHold ? "View held  |  " + Shortcuts.Label(prefs.Bindings[1]) + " to release" :
+                ProductInfo.DisplayName + "  |  " + prefs.KeyName + " + scroll\nReset  " + Shortcuts.Label(prefs.Bindings[3]);
+            if (tip.Length>63) tip=tip.Replace(" + ","+");
+            tray.Text = tip.Length<=63 ? tip : tip.Substring(0,62)+"…";
         }
         void SetHeld(bool held, bool manual)
         {
@@ -157,6 +160,7 @@ namespace SmoothZoom
         void Settings()
         {
             if (menuOpen || closing || Snip.Open) return;
+            if (editor!=null) { editor.Activate(); return; }
             if (panel != null && !panel.IsDisposed) { panel.Activate(); return; }
             if (!SystemInformation.HighContrast) {
                 Point p;
@@ -178,6 +182,51 @@ namespace SmoothZoom
                 Command(id);
             } finally { menuOpen = false; }
         }
+        void EditShortcuts()
+        {
+            if (editor!=null || Snip.Open) return;
+            if (panel!=null) panel.Close();
+            // Release active hotkeys before listening for a replacement in the editor.
+            if (zoom.Active) ResetZoom();
+            if (zoom.Active) { Notify("Finish zooming out before editing shortcuts."); return; }
+            input.Block(true);
+            try {
+                editor = new ShortcutEditor(prefs.Bindings,SaveShortcuts);
+                editor.FormClosed += delegate {
+                    editor=null;
+                    if (ready && !closing) { input.Block(false); UpdateTip(); }
+                };
+                editor.Show();
+                if (editor!=null) { Native.SetForegroundWindow(editor.Handle); editor.Activate(); }
+            } catch {
+                if (editor!=null) editor.Dispose();
+                editor=null;
+                input.Block(false);
+                throw;
+            }
+        }
+        string SaveShortcuts(Keys[] proposed)
+        {
+            string problem = Shortcuts.Validate(proposed);
+            if (problem!=null) return problem;
+            Keys[] previous = prefs.Bindings;
+            // Check changed commands for conflicts. Do not keep any key registered at 100%.
+            for (int i=1;i<4;i++) {
+                if (proposed[i]==previous[i]) continue;
+                int testId=0x4640+i;
+                if (!Zoom.Register(Handle,testId,proposed[i]))
+                    return Shortcuts.Label(proposed[i]) + " is unavailable. Try a different combination.";
+                Native.UnregisterHotKey(Handle,testId);
+            }
+            prefs.Bindings=(Keys[])proposed.Clone();
+            try { prefs.Save(); }
+            catch (Exception) {
+                prefs.Bindings=previous;
+                return "Couldn't save your shortcuts. Check that your settings folder is writable.";
+            }
+            zoom.Bindings=prefs.Bindings;
+            return null;
+        }
         void Command(int id)
         {
             try {
@@ -192,8 +241,9 @@ namespace SmoothZoom
                 else switch (id) {
                     case 1:
                         MessageBox.Show("Hold " + prefs.KeyName + " and scroll to zoom your desktop.\n\n" +
-                            "Ctrl + Alt + H holds the view. Ctrl + Alt + S lets you drag to copy a selection.\n\n" +
-                            "Press Ctrl + Alt + 0 to reset. Trackpad support is " + (input.UsesPad ? "on." : "off."),
+                            Shortcuts.Label(prefs.Bindings[1]) + " holds the view. " +
+                            Shortcuts.Label(prefs.Bindings[2]) + " lets you drag to copy a selection.\n\n" +
+                            "Press " + Shortcuts.Label(prefs.Bindings[3]) + " to reset. Trackpad support is " + (input.UsesPad ? "on." : "off."),
                             ProductInfo.DisplayName, MessageBoxButtons.OK, MessageBoxIcon.Information); return;
                     case 3: ResetZoom(); return;
                     case 4: input.Pause(!input.Paused); UpdateTip(); return;
@@ -206,6 +256,7 @@ namespace SmoothZoom
                         if(!prefs.AutoHold && zoom.Held && !manualHold) SetHeld(false,false);
                         break;
                     case 60: Capture(); return;
+                    case 61: EditShortcuts(); return;
                     default: return;
                 }
                 input.Refresh();
@@ -233,7 +284,7 @@ namespace SmoothZoom
             if (!ready || closing) { base.WndProc(ref m); return; }
             switch (m.Msg) {
                 case Native.WM_APP_SCROLL:
-                    if (!input.Paused && !Snip.Open && m.LParam.ToInt64() == input.Generation) {
+                    if (!input.Paused && editor==null && !Snip.Open && m.LParam.ToInt64() == input.Generation) {
                         if(zoom.Held) { manualHold=false; watch.Manual(); }
                         zoom.Scroll((int)m.WParam * (prefs.Reverse ? -1 : 1),
                             Preferences.Ratios[prefs.Speed], Preferences.Maxima[prefs.Limit]);
@@ -284,6 +335,7 @@ namespace SmoothZoom
             Snip.Cancel();
             if(watch!=null) watch.Dispose();
             if (panel != null) panel.Dispose();
+            if (editor != null) editor.Dispose();
             if (input != null) input.Dispose();
             if (zoom != null) zoom.Dispose();
             if (tray != null) { tray.Visible = false; tray.Dispose(); }

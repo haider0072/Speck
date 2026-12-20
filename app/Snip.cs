@@ -8,7 +8,7 @@ using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace SmoothZoom
+namespace Speck
 {
     // All entry points run on the app's STA thread. Only the compositor wait runs
     // off-thread. A cancelled request cannot take a screenshot later.

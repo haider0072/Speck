@@ -6,7 +6,7 @@ using System.Globalization;
 using System.IO;
 using System.Windows.Forms;
 
-namespace SmoothZoom
+namespace Speck
 {
     // Measures accepted Windows transforms, not scanout or physical input latency.
     // A message-only HWND receives the engine's frame requests. No input is injected.

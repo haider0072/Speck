@@ -3,7 +3,7 @@ using System.Drawing;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
-namespace SmoothZoom
+namespace Speck
 {
     // Use system menus for keyboard navigation, DPI and accessibility support.
     internal sealed class Menu : IDisposable
@@ -27,7 +27,7 @@ namespace SmoothZoom
             IntPtr sub = CreatePopupMenu();
             for (int i = 0; i < options.Length; i++)
                 Line(sub, options[i], first + i, i == selected, true);
-            AppendMenu(menu, 0x10, sub, name + "\t" + options[selected]);
+            AppendMenu(menu, 0x10, sub, name + "\t" + (selected<0?"Custom":options[selected]));
         }
         void Populate(Preferences prefs, bool paused, bool starts, bool zoomed, string percent, bool held)
         {
@@ -37,12 +37,13 @@ namespace SmoothZoom
             SetMenuDefaultItem(menu, 1, false);
             Line(menu, prefs.KeyName + " + Scroll", 2, false, false);
             Bar();
-            Line(menu, "Reset zoom\tCtrl + Alt + 0", 3, false, zoomed);
-            Line(menu, (held ? "Release view" : "Hold view") + "\tCtrl + Alt + H", 8, false, zoomed);
-            Line(menu, "Capture selection\tCtrl + Alt + S", 60, false, zoomed);
+            Line(menu, "Reset zoom\t"+Shortcuts.Label(prefs.Bindings[3]), 3, false, zoomed);
+            Line(menu, (held ? "Release view" : "Hold view") + "\t"+Shortcuts.Label(prefs.Bindings[1]), 8, false, zoomed);
+            Line(menu, "Capture selection\t"+Shortcuts.Label(prefs.Bindings[2]), 60, false, zoomed);
             Line(menu, "Auto-hold for Windows snips", 9, prefs.AutoHold, true);
             Bar();
             Choices("Zoom key", Preferences.Keys, prefs.Key, 10);
+            Line(menu, "Custom shortcuts…", 61, false, true);
             Choices("Zoom speed", Preferences.Speeds, prefs.Speed, 20);
             Choices("Maximum zoom", Array.ConvertAll(Preferences.Maxima, x => x + "\u00d7"), prefs.Limit, 30);
             Choices("Pan speed", Preferences.PanModes, prefs.Pan, 50);
