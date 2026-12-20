@@ -26,7 +26,7 @@ namespace Speck
         Font heading, body, small, strong;
         float scale;
         double start, from, target = 1;
-        bool celebrate, showTray;
+        bool celebrate, showTray, pressed;
         string chord;
 
         [DllImport("user32.dll")] static extern IntPtr MonitorFromPoint(Point p, uint flags);
@@ -107,9 +107,10 @@ namespace Speck
         {
             title.Text = name;
             hint.Text = description;
+            pressed = false;
             chord = keys;
             primary.Text = primary.AccessibleName = action;
-            primary.AccessibleDescription = name + ". " + description + (keys == null ? "" : " " + keys);
+            primary.AccessibleDescription = name + " " + description + (keys == null ? "" : " " + keys);
             Startup.Visible = Desktop.Visible = options;
             note.Text = footer;
             note.Visible = dismiss == null;
@@ -120,9 +121,16 @@ namespace Speck
             primary.Invalidate();
             Invalidate();
         }
+        protected void PressZoomKey(bool down)
+        {
+            if (pressed == down) return;
+            pressed = down;
+            Invalidate(Box(0, 316, W, 46));
+        }
+
         protected void Illustrate(double size, bool found, bool ready)
         {
-            from = Factor;
+            from = Visible ? Factor : size;
             start = clock.Elapsed.TotalSeconds;
             target = size;
             celebrate = found;
@@ -174,8 +182,8 @@ namespace Speck
             title.Font = heading;
             hint.Bounds = Box(8, 280, W-16, 30);
             hint.Font = body;
-            Startup.Bounds = Box(103, 321, 180, 36);
-            Desktop.Bounds = Box(294, 321, 207, 36);
+            Startup.Bounds = Box(117, 321, 174, 36);
+            Desktop.Bounds = Box(308, 321, 202, 36);
             Startup.Font = Desktop.Font = small;
             primary.Bounds = Box(153, 374, 270, 56);
             primary.Font = strong;
@@ -209,14 +217,37 @@ namespace Speck
                     g.DrawImage(tray, Box(173, 106, 70, 70));
                     g.DrawImage(mimo, Box(298, -2 + 110 * (1 - Ease(t / .44)), 121, 121));
                 } else {
-                    g.DrawImage(zip, Box(132 - 131 * (1-Ease(t / .42)) - 7 * hop, 34 - 11 * hop, 152, 152));
+                    double entry = celebrate ? 0 : 131 * (1 - Ease(t / .42));
+                    g.DrawImage(zip, Box(132 - entry - 7 * hop, 34 - 11 * hop, 152, 152));
                     double w = 82 * Factor;
                     g.DrawImage(cheese, Box(358 - w / 2, 91 - w * .45, w, w * .9));
-                    if (celebrate) g.DrawImage(mimo, Box(448, 105 + 117 * (1 - Ease(t / .5)), 122, 122));
+                    if (celebrate) {
+                        if (target > 1) Confetti(g, (t - .12) / .68);
+                        g.DrawImage(mimo, Box(448, 105 + 117 * (1 - Ease(t / .5)), 122, 122));
+                    }
                 }
                 g.Restore(state);
             }
             if (chord != null) DrawKeys(g);
+        }
+
+        // A single burst around Mimo. The timer stops when the scene settles.
+        void Confetti(Graphics g, double t)
+        {
+            if (t <= 0 || t >= 1) return;
+            int[] colors = { 0xFF6949, 0x382034, 0xFFFFFF, 0x715ED1 };
+            using (var p = new Pen(Color.White, 3 * scale)) {
+                p.StartCap = p.EndCap = LineCap.Round;
+                for (int i = 0; i < 13; i++) {
+                    double a = 3.85 + .155 * i;
+                    double radius = 22 + (135 - 18 * (i % 3)) * Ease(t);
+                    double x = 510 + radius * Math.Cos(a);
+                    double y = 152 + radius * Math.Sin(a) + 80 * t * t;
+                    p.Color = Color.FromArgb((int)(255 * Math.Min(1, (1 - t) * 3)), Rgb(colors[i % 4]));
+                    double spin = 2 * i + 6 * t;
+                    g.DrawLine(p, U(x), U(y), U(x + 7 * Math.Cos(spin)), U(y + 7 * Math.Sin(spin)));
+                }
+            }
         }
 
         static void Capsule(Graphics g, Rectangle r, int radius, Color color)
@@ -247,10 +278,12 @@ namespace Speck
                                          TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine;
             for (int i = 0; i < keys.Length; ++i) {
                 if (i > 0) TextRenderer.DrawText(g, "+", body, new Rectangle(x-U(24), U(320), U(24), U(36)), muted, flags);
-                var face = new Rectangle(x, U(320), widths[i], U(36));
-                Capsule(g, new Rectangle(x, U(320), widths[i], U(39)), U(8), ink);
-                Capsule(g, Rectangle.Inflate(face, -U(1.6), -U(1.6)), U(7), contrast ? BackColor : Rgb(0xFFDB63));
-                TextRenderer.DrawText(g, keys[i].Trim(), body, face, contrast ? ink : Rgb(0x27202A), flags);
+                bool down = pressed && i < keys.Length - 1;
+                var face = new Rectangle(x, U(down ? 322 : 320), widths[i], U(36));
+                Color fill = contrast ? BackColor : Rgb(0xFFDB63), label = contrast ? ink : Rgb(0x27202A);
+                Capsule(g, new Rectangle(x, face.Top, widths[i], U(down ? 37 : 39)), U(8), ink);
+                Capsule(g, Rectangle.Inflate(face, -U(1.6), -U(1.6)), U(7), down ? label : fill);
+                TextRenderer.DrawText(g, keys[i].Trim(), body, face, down ? (contrast ? BackColor : Rgb(0xFFF9ED)) : label, flags);
                 x += widths[i] + U(24);
             }
         }

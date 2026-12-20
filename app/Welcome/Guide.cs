@@ -24,10 +24,18 @@ namespace Speck
             if (disposing) Application.RemoveMessageFilter(this);
             base.Dispose(disposing);
         }
+        protected override void OnDeactivate(EventArgs e)
+        {
+            PressZoomKey(false);
+            base.OnDeactivate(e);
+        }
         // Preview the gesture only while this form has focus. No system-wide hotkeys or capture.
         public bool PreFilterMessage(ref Message m)
         {
-            if (step != 0 || !ContainsFocus || (m.Msg != Native.WM_MOUSEWHEEL && m.Msg != Native.WM_POINTERWHEEL)
+            if (step != 0 || !ContainsFocus) return false;
+            if (m.Msg == 0x100 || m.Msg == 0x101 || m.Msg == 0x104 || m.Msg == 0x105)
+                PressZoomKey(Shortcuts.Held(prefs.Bindings[0], Native.Down));
+            if ((m.Msg != Native.WM_MOUSEWHEEL && m.Msg != Native.WM_POINTERWHEEL)
                 || !ClientRectangle.Contains(PointToClient(Cursor.Position))) return false;
             int delta = unchecked((short)(m.WParam.ToInt64() >> 16));
             if ((prefs.Reverse ? delta < 0 : delta > 0) && Shortcuts.Held(prefs.Bindings[0], Native.Down))
