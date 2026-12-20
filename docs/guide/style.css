@@ -1,0 +1,174 @@
+/* Reuse Speck's type, nav, buttons and shortcut sheet. */
+.shell {
+  width: min(89%, 1160px);
+}
+nav {
+  height: auto;
+  padding-block: 1rem;
+  gap: 1rem;
+  flex-wrap: wrap;
+  font-size: 1rem;
+  font-weight: 700;
+}
+.intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(24rem, 1fr);
+  gap: 7%;
+  align-items: center;
+  padding-block: clamp(3rem, 6vw, 5.5rem);
+}
+h1 {
+  font-size: clamp(3.2rem, 5.5vw, 4.65rem);
+  line-height: 1.02;
+  letter-spacing: -.067em;
+  text-wrap: balance;
+}
+em svg {
+  bottom: -.06em;
+}
+.intro > div > p {
+  max-width: 48ch;
+  margin: 1.6rem 0;
+  font-size: clamp(1.1rem, 1.5vw, 1.25rem);
+  line-height: 1.6;
+}
+.get, footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  font-weight: 700;
+}
+.get .download {
+  margin: 0;
+  padding: .94rem 1.4rem;
+  font-size: 1.04rem;
+  max-width: 100%;
+}
+small {
+  display: block;
+  margin-top: 1rem;
+  font-size: .875rem;
+}
+.paper {
+  padding: 1.8rem clamp(1.15rem, 2.5vw, 2rem) 1.4rem;
+}
+.mouse {
+  position: absolute;
+  right: 1%;
+  top: -2.45rem;
+  width: 6.5rem;
+  height: auto;
+  transform: rotate(-9deg);
+  filter: drop-shadow(0 2px var(--plum)) drop-shadow(0 -2px var(--plum)) drop-shadow(2px 0 var(--plum)) drop-shadow(-2px 0 var(--plum));
+}
+.paper h2 {
+  font: 700 1.65rem/1.2 Pen, cursive;
+  letter-spacing: -.03em;
+  padding-right: 4.5rem;
+}
+.paper p {
+  margin: 0;
+}
+.rows > div {
+  flex-wrap: wrap;
+  row-gap: .65rem;
+}
+.rows dd {
+  font-size: 1rem;
+  white-space: nowrap;
+}
+.rows kbd:last-child {
+  background: var(--sun);
+  text-align: center;
+  min-width: 1.75rem;
+}
+.guide {
+  background: var(--cream);
+  border-block: 2px solid var(--ink);
+  font-size: 1.125rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr);
+  gap: 7%;
+  padding-block: clamp(2rem, 4.5vw, 4rem);
+}
+section + section {
+  border-top: 1px solid #27202a40;
+}
+section h2 {
+  font-size: clamp(1.9rem, 3.1vw, 2.65rem);
+  line-height: 1.08;
+  text-wrap: balance;
+}
+.guide p, ol, ul {
+  margin: 0;
+}
+.guide p + p, ol + p, p + ul {
+  margin-top: 1.2rem;
+}
+ol, ul {
+  padding-left: 1.4em;
+}
+li {
+  padding-left: .28em;
+}
+li + li {
+  margin-top: .85em;
+}
+li::marker {
+  color: #a13418;
+  font-weight: 900;
+}
+footer {
+  justify-content: space-between;
+  padding-block: 1.8rem;
+}
+@media (max-width: 58rem) {
+  .shell {
+    max-width: 39rem;
+  }
+  .intro, section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .intro {
+    gap: 3.5rem;
+    padding-top: 2.25rem;
+  }
+  h1 {
+    font-size: clamp(2.5rem, 8.5vw, 3.8rem);
+  }
+  section {
+    gap: 1rem;
+  }
+}
+@media (max-width: 32rem) {
+  nav, .get, footer, .rows dd {
+    font-size: .91rem;
+  }
+  .intro > div > p, .guide, .get .download, .rows > div {
+    font-size: 1rem;
+  }
+  .get {
+    gap: .85rem;
+  }
+  .get .download {
+    padding: .8rem 1rem;
+  }
+  .paper {
+    padding-inline: .95rem;
+  }
+  .paper h2 {
+    font-size: 1.4rem;
+  }
+  .mouse {
+    top: -1.8rem;
+    width: 5rem;
+  }
+  .rows kbd {
+    padding-inline: .35rem;
+  }
+}

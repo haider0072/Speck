@@ -2,6 +2,8 @@
 
 **Hold Left Ctrl and scroll to zoom your whole desktop.** Works across apps, from a tiny tooltip to the taskbar.
 
+[How to zoom the whole screen on Windows 11](https://haider0072.github.io/Speck/guide/) covers mouse and trackpad gestures, browser zoom, panning and magnified screenshots.
+
 [★ Star on GitHub](https://github.com/haider0072/Speck) · [Download Speck Setup](https://github.com/haider0072/Speck/releases/latest/download/SpeckSetup.exe) · [Portable EXE](https://github.com/haider0072/Speck/releases/latest/download/Speck.exe) · [Try the interactive demo](https://haider0072.github.io/Speck/)
 
 ![Speck — Full-screen zoom for Windows](docs/banner.svg)
